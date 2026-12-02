@@ -16,13 +16,13 @@
     },
     {
       "role": "product",
-      "current": "01a20dcd-06fb-7473-9eb3-1976835fab27",
+      "current": "01a212b3-3240-7470-a4ec-33a37cc30c6b",
       "host": "local",
       "phase": "active",
       "candidate": null,
-      "previous": "01a20c87-5e73-73d1-84db-d9748811c410",
-      "release_evidence": ".team/recovery/product-20261124-release.md",
-      "recovery_evidence": ".team/recovery/product-20261124-recovery.md"
+      "previous": "01a20dcd-06fb-7473-9eb3-1976835fab27",
+      "release_evidence": ".team/recovery/product-20261125-handoff.md",
+      "recovery_evidence": ".team/recovery/product-20261125-react-baseline-recovery.md"
     },
     {
       "role": "dev",
@@ -61,7 +61,7 @@
 | 角色 | 当前对话 |
 | --- | --- |
 | 主对话 | [FTM｜更新协作规则与任务登记](codex://threads/01a20c85-b771-7051-938d-24126b84d890) |
-| 产品与体验 | [FTM｜产品与体验](codex://threads/01a20dcd-06fb-7473-9eb3-1976835fab27) |
+| 产品与体验 | [FTM｜产品与体验](codex://threads/01a212b3-3240-7470-a4ec-33a37cc30c6b) |
 | 架构与研发 | [FTM｜架构与研发](codex://threads/01a20c87-6a06-7ee1-bc52-5c9db76f0bae) |
 | 质量验证 | [FTM｜质量验证](codex://threads/01a20c87-7925-7d30-bfcf-811df6b37018) |
 | 集成与发布 | [FTM｜集成与发布](codex://threads/01a20c87-86b5-7d10-b765-dda7bd153b85) |

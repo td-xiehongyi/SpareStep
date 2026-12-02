@@ -176,7 +176,7 @@ export default function SpareStep() {
   const suppressGripClickRef = useRef(false);
   const submittingEditRef = useRef(false);
   const submittingRenameRef = useRef(false);
-  const pendingFocusItemIdRef = useRef<string | null>(null);
+  const pendingFocusRef = useRef<{ id: string; block: "nearest" | "center" } | null>(null);
 
   const dragStartRef = useRef<{
     id: string;
@@ -304,15 +304,15 @@ export default function SpareStep() {
 
   useEffect(() => () => cancelAnimationFrame(frameRequestRef.current), []);
 
-  // 退出编辑后将焦点交还给对应事项卡片，方便浏览态继续用 ↑ / ↓ / Enter 操作
-  useEffect(() => {
-    if (editDraft || !pendingFocusItemIdRef.current) return;
-    const targetId = pendingFocusItemIdRef.current;
-    pendingFocusItemIdRef.current = null;
-    const el = rootRef.current?.querySelector<HTMLElement>(`.sp-sheet [data-item="${targetId}"] .sp-card-body`);
+  // 排序后居中跟随；退出编辑只需让卡片可见。
+  useLayoutEffect(() => {
+    if (editDraft || !pendingFocusRef.current) return;
+    const { id, block } = pendingFocusRef.current;
+    pendingFocusRef.current = null;
+    const el = rootRef.current?.querySelector<HTMLElement>(`.sp-sheet [data-item="${id}"] .sp-card-body`);
     if (el) {
-      el.focus();
-      el.scrollIntoView({ block: "nearest" });
+      el.focus({ preventScroll: true });
+      el.scrollIntoView({ block, inline: "nearest" });
     }
   }, [editDraft, items]);
 
@@ -328,7 +328,7 @@ export default function SpareStep() {
           setEditDraft(null);
           return;
         }
-        if (options.restoreFocus) pendingFocusItemIdRef.current = draftObj.id;
+        if (options.restoreFocus) pendingFocusRef.current = { id: draftObj.id, block: "nearest" };
         if (draftObj.draft === draftObj.initialText && !draftObj.fresh) {
           setEditDraft(null);
           return;
@@ -345,7 +345,7 @@ export default function SpareStep() {
         });
         setEditDraft(null);
         if (!res.ok) {
-          pendingFocusItemIdRef.current = null;
+          pendingFocusRef.current = null;
           setConflictDraft({
             text: draftObj.draft,
             categoryId: draftObj.initialCategory,
@@ -426,7 +426,7 @@ export default function SpareStep() {
     async (draftObj: EditDraft, options: { restoreFocus?: boolean } = {}) => {
       const willRemove = draftObj.fresh && !draftObj.initialText.trim();
       if (options.restoreFocus && !willRemove) {
-        pendingFocusItemIdRef.current = draftObj.id;
+        pendingFocusRef.current = { id: draftObj.id, block: "nearest" };
       }
       setEditDraft(null);
       if (willRemove) {
@@ -621,12 +621,12 @@ export default function SpareStep() {
         }
       }
 
-      pendingFocusItemIdRef.current = item.id;
+      pendingFocusRef.current = { id: item.id, block: "center" };
       setFocusedCategoryId(targetCategory);
       const res = await commit({ type: "moveItem", id: item.id, category: targetCategory, beforeId });
       if (res.ok && res.undoId) showToast("顺序已调整", res.undoId);
       else if (!res.ok) {
-        pendingFocusItemIdRef.current = null;
+        pendingFocusRef.current = null;
         showToast(res.conflict);
       }
     },

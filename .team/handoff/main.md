@@ -3,7 +3,12 @@
 ```json
 {
   "role": "main",
-  "tasks": [],
+  "tasks": [
+    {
+      "id": "MAIN-V1-SCOPE",
+      "record": ".team/work/MAIN-V1-SCOPE.md"
+    }
+  ],
   "in_flight": []
 }
 ```

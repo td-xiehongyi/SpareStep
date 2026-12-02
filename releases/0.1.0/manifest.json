@@ -1,0 +1,24 @@
+{
+  "version": "0.1.0",
+  "candidate": "0.1.0-rc.1",
+  "manifest_sha256": "54F33CF09A5AF3189C4AFE453B9DA7EA9A0DBF594E91CD33EEFA18B4E9EC5868",
+  "source": "app/dist",
+  "deployment_root": "public",
+  "files": [
+    {
+      "path": "assets/index-CAN-h3gH.css",
+      "bytes": 15764,
+      "sha256": "2BDF20F44AA91B164BB9683BCC26FCC8ADC1DF7CD0EAAA53336692158460C543"
+    },
+    {
+      "path": "assets/index-DQ9LSq8J.js",
+      "bytes": 240632,
+      "sha256": "F134EE59DAFFF7C171F1AF6B2F46EF0FCDB1EC7862D55C75538EF94BCD02DA79"
+    },
+    {
+      "path": "index.html",
+      "bytes": 418,
+      "sha256": "30401B3EE1FB48A2DEF35A4484E9CADC0CA87153E10A9BE23FA2EC1B6F01C2B0"
+    }
+  ]
+}

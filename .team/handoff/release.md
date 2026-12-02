@@ -11,6 +11,10 @@
     {
       "id": "RELEASE-GITHUB-SYNC-20261125",
       "record": ".team/work/RELEASE-GITHUB-SYNC-20261125.md"
+    },
+    {
+      "id": "RELEASE-SPARESTEP-V1",
+      "record": ".team/work/RELEASE-SPARESTEP-V1.md"
     }
   ],
   "in_flight": []

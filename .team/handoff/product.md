@@ -43,9 +43,36 @@
     {
       "id": "PRODUCT-DETAILED-STATIC-V1",
       "record": ".team/work/PRODUCT-DETAILED-STATIC-V1.md"
+    },
+    {
+      "id": "PRODUCT-REACT-DETAILED",
+      "record": ".team/work/PRODUCT-REACT-DETAILED.md"
+    },
+    {
+      "id": "PRODUCT-DRAG-FOLLOW",
+      "record": ".team/work/PRODUCT-DRAG-FOLLOW.md"
+    },
+    {
+      "id": "PRODUCT-DRAG-REFLOW",
+      "record": ".team/work/PRODUCT-DRAG-REFLOW.md"
+    },
+    {
+      "id": "PRODUCT-CATEGORY-DRAG",
+      "record": ".team/work/PRODUCT-CATEGORY-DRAG.md"
+    },
+    {
+      "id": "PRODUCT-HOLD-FOCUS",
+      "record": ".team/work/PRODUCT-HOLD-FOCUS.md"
     }
   ],
-  "in_flight": []
+  "in_flight": [
+    {
+      "task": "PRODUCT-REACT-DETAILED",
+      "url": "http://127.0.0.1:4175/",
+      "pid": 30632,
+      "operation": "本机 Vite 预览，交付时保留"
+    }
+  ]
 }
 ```
 

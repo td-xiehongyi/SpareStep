@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpareStep · Riso 桌面端多状态原型基准（v2）</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg-paper:#F5F5F2;
+  --bg-sidebar:#EFEFE9;
+  --surface:#FFFFFF;
+  --ink:#121212;
+  --ink-2:#464644;
+  --ink-3:#7A7A76;
+  --line:#DFDFD8;
+  --border:#161616;
+  --red:#FF3B30;
+  --red-soft:#FFEBE9;
+  --blue:#1A44E6;
+  --blue-soft:rgba(26,68,230,.1);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background:var(--bg-paper);
+  color:var(--ink);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.dots{width:15px;height:15px;fill:currentColor;stroke:none;flex:none}
+
+/* 顶部原型状态切换栏（评审用） */
+.proto-bar{
+  height:50px;flex:none;background:#141414;color:#F5F5F2;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;gap:14px;border-bottom:2px solid var(--blue);z-index:60;
+}
+.proto-left{display:flex;align-items:center;gap:12px;min-width:0}
+.proto-tag{
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  background:var(--red);color:#fff;padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.state-tabs{display:flex;gap:4px;overflow-x:auto}
+.state-tabs button{
+  padding:5px 11px;border-radius:999px;font-size:12.5px;color:#C8C8C2;white-space:nowrap;
+  transition:all .12s;
+}
+.state-tabs button:hover{color:#fff;background:#262626}
+.state-tabs button[aria-selected="true"]{background:#F5F5F2;color:#121212;font-weight:650}
+.proto-note{font-size:12px;color:#A8A8A2;white-space:nowrap}
+
+/* 应用主体 */
+.app{
+  flex:1;min-height:0;display:flex;position:relative;
+  background:var(--bg-paper);
+}
+.app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(26,68,230,.16) 1px, transparent 1px);
+  background-size:14px 14px;
+}
+
+/* 左侧大纲栏 */
+.sidebar{
+  width:260px;flex:none;position:relative;z-index:2;
+  background:var(--bg-sidebar);
+  border-right:1.5px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:22px 15px 16px;gap:18px;
+}
+.brand{padding:0 8px}
+.brand h1{font-size:22px;font-weight:780;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+.brand .ver{font-family:var(--mono);font-size:10.5px;background:var(--blue);color:#fff;padding:1px 6px;border-radius:999px;font-weight:600}
+.brand p{font-size:12px;color:var(--ink-3);margin-top:4px}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;height:36px;padding:0 11px;
+  border-radius:999px;background:#fff;border:1.5px solid var(--border);
+  font-size:13px;color:var(--ink-3);
+}
+.search-box.focused{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);color:var(--ink)}
+.search-box span.val{flex:1;color:var(--ink);font-weight:500}
+.search-box span.ph{flex:1}
+.kbd{
+  font-family:var(--mono);font-size:10.5px;padding:1px 6px;border-radius:999px;
+  background:var(--bg-paper);border:1px solid #C8C8C0;color:var(--ink-2);
+}
+
+.sec-label{
+  font-family:var(--mono);font-size:11px;font-weight:650;letter-spacing:.08em;
+  color:var(--ink-3);padding:0 10px;margin-bottom:6px;display:flex;justify-content:space-between;
+}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{
+  display:flex;align-items:center;gap:9px;height:35px;padding:0 11px;
+  border-radius:999px;font-size:13.5px;color:var(--ink-2);text-align:left;
+  border:1.5px solid transparent;transition:all .12s;
+}
+.nav button:hover{background:#E5E5DD;color:var(--ink)}
+.nav button.active{
+  background:var(--blue);color:#fff;font-weight:620;border-color:var(--blue);
+}
+.nav .mark{width:7px;height:7px;border-radius:50%;background:var(--ink-3)}
+.nav button.active .mark{background:var(--red)}
+.nav .cnt{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.nav button.active .cnt{color:rgba(255,255,255,.88)}
+.spacer{flex:1}
+
+.transfer{
+  border-top:1.5px solid #D8D8D0;padding-top:14px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:35px;padding:0 14px;border-radius:999px;
+  border:1.5px solid var(--border);background:#fff;
+  font-size:13px;font-weight:550;color:var(--ink);transition:all .12s;
+}
+.btn:hover{background:var(--bg-paper);transform:translate(-1px,-1px);box-shadow:2px 2px 0 var(--border)}
+.btn.solid{background:#141414;color:#fff}
+.btn.solid:hover{background:#242424;box-shadow:2px 2px 0 var(--red)}
+.btn.solid .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.26);color:#fff}
+.btn.red{background:var(--red);border-color:var(--border);color:#fff}
+.btn.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:0;padding:0;background:none;height:auto}
+.btn-mini{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:31px;padding:0 10px;border-radius:999px;
+  border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:550;
+}
+.btn-mini:hover{background:var(--bg-paper)}
+
+/* 主工作区 */
+.main{
+  flex:1;min-width:0;overflow-y:auto;position:relative;z-index:2;
+  padding:28px 40px 100px;display:flex;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:760px;height:max-content;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;
+  box-shadow:6px 6px 0 var(--blue);
+  padding:28px 32px 44px;position:relative;
+}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:16px;margin-bottom:24px;border-bottom:1.5px solid var(--line);gap:12px;
+}
+.sheet-head h2{
+  font-size:20px;font-weight:760;letter-spacing:-.03em;
+  display:flex;align-items:center;gap:10px;
+}
+.badge{
+  font-family:var(--mono);font-size:11.5px;font-weight:650;
+  background:var(--red);color:#fff;padding:2px 9px;border-radius:999px;
+}
+.badge.blue{background:var(--blue)}
+.sheet-head .right{display:flex;align-items:center;gap:10px}
+.hint-chip{font-size:12px;color:var(--ink-3)}
+
+/* 分类与卡片 */
+.cats{display:flex;flex-direction:column;gap:26px}
+.cat-header{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-height:32px}
+.cat-code{
+  font-family:var(--mono);font-size:11px;font-weight:650;
+  background:var(--blue);color:#fff;padding:2px 7px;border-radius:4px;
+}
+.cat-title{font-size:17.5px;font-weight:750;letter-spacing:-.02em;flex:1}
+.cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-right:4px}
+.cat-ops{display:flex;align-items:center;gap:5px}
+.copy-tag{
+  display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+  border-radius:999px;font-size:12px;font-weight:550;
+  border:1.5px solid var(--border);background:#fff;
+}
+.copy-tag:hover{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.icon-btn{
+  display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;
+  color:var(--ink-2);transition:all .12s;
+}
+.icon-btn:hover{background:#EFEFE9;color:var(--ink)}
+.icon-btn.danger:hover{background:var(--red-soft);color:var(--red)}
+.cat-add{
+  width:28px;height:28px;border-radius:999px;border:1.5px solid var(--border);
+  background:#fff;display:inline-grid;place-items:center;
+}
+.cat-add:hover{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+
+.items{display:grid;gap:11px}
+.card{
+  display:flex;align-items:flex-start;gap:11px;position:relative;
+  background:#fff;border:1.5px solid var(--border);border-radius:8px;
+  box-shadow:3px 3px 0 rgba(26,68,230,.14);
+  padding:13px 13px 13px 15px;transition:all .12s;
+}
+.card:hover{background:#FFF8F7;border-color:var(--red)}
+.card.editing{
+  background:#FFF5F4;border-color:var(--red);box-shadow:4px 4px 0 var(--red);
+}
+.card.dragged{
+  border-style:dashed;border-color:var(--blue);background:var(--blue-soft);
+  box-shadow:none;min-height:66px;align-items:center;justify-content:center;
+  color:var(--blue);font-family:var(--mono);font-size:12px;font-weight:600;
+}
+.card.floating{
+  transform:rotate(-1.2deg) translate(8px,-2px);
+  border:2px solid var(--blue);box-shadow:8px 8px 0 var(--blue);
+  background:#fff;z-index:5;
+}
+.card-check{
+  width:18px;height:18px;margin-top:2px;flex:none;border-radius:50%;
+  border:1.5px solid var(--border);background:#fff;
+  display:inline-grid;place-items:center;color:transparent;
+}
+.card-check:hover{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.card-id{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:3px;flex:none}
+.card-body{flex:1;min-width:0;line-height:1.6}
+.card-body b{display:block;font-size:14.5px;font-weight:650}
+.card-body p{font-size:13px;color:var(--ink-2);margin-top:2px;white-space:pre-line}
+.card-body mark{background:#FFE2DF;color:var(--red);padding:0 3px;border-radius:3px;font-weight:650}
+.card-actions{display:flex;align-items:center;gap:2px;flex:none;margin-top:-2px}
+.edit-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:10px;padding-top:8px;border-top:1px dashed #E8B8B4;
+  font-size:11.5px;color:var(--ink-3);
+}
+
+/* 右键上下文菜单 */
+.ctx-menu{
+  position:absolute;right:48px;top:172px;width:200px;z-index:20;
+  background:#fff;border:1.5px solid var(--border);border-radius:10px;
+  box-shadow:5px 5px 0 var(--border);padding:5px;
+}
+.ctx-menu button{
+  width:100%;display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:7px;font-size:13px;text-align:left;
+}
+.ctx-menu button:hover,.ctx-menu button.hl{background:var(--bg-paper);font-weight:600}
+.ctx-menu button.danger{color:var(--red)}
+.ctx-menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* 归档/回收站 Tab 与卡片 */
+.record-tabs{
+  display:inline-flex;gap:4px;padding:4px;border-radius:999px;
+  background:var(--bg-sidebar);border:1.5px solid var(--border);margin-bottom:20px;
+}
+.record-tabs button{
+  padding:6px 14px;border-radius:999px;font-size:13px;font-weight:550;color:var(--ink-2);
+}
+.record-tabs button.active{background:var(--blue);color:#fff}
+.rec-card{
+  border:1.5px solid var(--border);border-radius:8px;padding:14px 16px;
+  background:#fff;box-shadow:3px 3px 0 rgba(26,68,230,.12);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+}
+.rec-tag{
+  display:inline-block;font-family:var(--mono);font-size:11px;font-weight:650;
+  background:var(--bg-sidebar);border:1px solid var(--border);
+  padding:1px 8px;border-radius:999px;margin-bottom:6px;
+}
+
+/* 粘贴导入弹窗 */
+.modal-backdrop{
+  position:absolute;inset:0;z-index:30;
+  background:rgba(18,18,18,.38);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:24px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:100%;max-width:560px;background:#fff;
+  border:2px solid var(--border);border-radius:12px;
+  box-shadow:8px 8px 0 var(--red);padding:22px 24px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.modal-head h3{font-size:18px;font-weight:760;letter-spacing:-.02em}
+.modal-desc{font-size:13px;color:var(--ink-2);margin-bottom:14px;line-height:1.5}
+.modal textarea{
+  width:100%;height:150px;resize:vertical;
+  border:1.5px solid var(--border);border-radius:8px;padding:12px;
+  font-family:var(--mono);font-size:12.5px;line-height:1.65;
+  background:var(--bg-paper);outline:none;
+}
+.modal textarea:focus{border-color:var(--blue);background:#fff}
+.parse-preview{
+  margin-top:12px;padding:11px 13px;border-radius:8px;
+  background:var(--bg-paper);border:1.5px dashed var(--blue);
+  font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:5px;
+}
+.parse-preview strong{color:var(--blue);font-family:var(--mono);font-size:12px}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+
+/* 底部撤销 Toast */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:45;
+  display:none;align-items:center;gap:12px;
+  background:#141414;color:#fff;border:1.5px solid #141414;
+  box-shadow:4px 4px 0 var(--red);
+  padding:10px 14px 10px 16px;border-radius:999px;font-size:13px;
+}
+.toast.show{display:flex}
+.toast button{
+  background:var(--red);color:#fff;font-size:12px;font-weight:650;
+  padding:4px 11px;border-radius:999px;
+}
+
+.view-panel{display:none}
+.view-panel.active{display:block}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="proto-left">
+    <span class="proto-tag">RISO v2 原型基准</span>
+    <div class="state-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-state="home">01 首页与编辑态</button>
+      <button role="tab" aria-selected="false" data-state="paste">02 跨端粘贴导入弹窗</button>
+      <button role="tab" aria-selected="false" data-state="menu">03 右键菜单 + 撤销 Toast</button>
+      <button role="tab" aria-selected="false" data-state="drag">04 拖拽排序态</button>
+      <button role="tab" aria-selected="false" data-state="search">05 全局搜索过滤</button>
+      <button role="tab" aria-selected="false" data-state="records">06 归档与回收站</button>
+    </div>
+  </div>
+  <div class="proto-note">W12 Riso 双专色 · 方案 A 排版</div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>SpareStep <span class="ver">v2</span></h1>
+      <p>想起来就记下，有空时再看看。</p>
+    </div>
+
+    <div class="search-box" id="sb-search">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span class="ph" id="sb-search-text">搜索事项…</span>
+      <span class="kbd">Ctrl K</span>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>分类大纲</span><span>03</span></div>
+      <nav class="nav">
+        <button id="nav-home" class="active"><i class="mark"></i><span>课程</span><span class="cnt">3</span></button>
+        <button><i class="mark"></i><span>生活</span><span class="cnt">2</span></button>
+        <button><i class="mark"></i><span>随手记</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>记录管理</span></div>
+      <nav class="nav">
+        <button id="nav-archive"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M6 7v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M9 12h6"/></svg><span>归档</span><span class="cnt">12</span></button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>回收站</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="transfer">
+      <button class="btn solid">
+        <svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        粘贴导入 <span class="kbd">Ctrl V</span>
+      </button>
+      <button class="btn">
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制全部待办
+      </button>
+      <div class="btn row2">
+        <button class="btn-mini">导出备份</button>
+        <button class="btn-mini">导入备份</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 视图 1/2/3/4：首页文档流 -->
+    <div class="sheet view-panel active" id="panel-doc">
+      <div class="sheet-head">
+        <h2>全部待办 <span class="badge">07</span></h2>
+        <div class="right">
+          <span class="hint-chip">直接按 Ctrl+V 跨端粘贴，同名分类自动合并</span>
+          <button class="btn">+ 新建分类</button>
+        </div>
+      </div>
+
+      <div class="cats">
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">01</span>
+            <h3 class="cat-title">课程</h3>
+            <span class="cat-count">3</span>
+            <div class="cat-ops">
+              <button class="copy-tag"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icon-btn"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+            </div>
+          </div>
+
+          <div class="items" id="items-course">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-01</span>
+              <div class="card-body">
+                <b>复习第一章</b>
+                <p>把三个例题写在笔记里，对比课后习题第二题的推导步骤。</p>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn" title="复制此条"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger" title="删除"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                <button class="icon-btn" title="拖动"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+              </div>
+            </article>
+
+            <div class="card dragged" id="drag-slot" style="display:none">释放以落入此处 · 课程 #02</div>
+
+            <article class="card" id="card-drag-target">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-02</span>
+              <div class="card-body">
+                <b>查下周实验课时间表</b>
+                <p>确认是否需要提前下载仿真环境镜像。</p>
+              </div>
+            </article>
+
+            <article class="card editing" id="card-edit">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-03</span>
+              <div class="card-body">
+                <b>整理期中论文提纲</b>
+                <p>1. 引言与问题背景梳理\n2. 补齐实验对比表</p>
+                <div class="edit-footer">
+                  <span>Enter 换行 · Ctrl+Enter 保存 · 新空块输入 # 分类名建类</span>
+                  <button class="btn-mini" style="height:24px;border-color:var(--red);color:var(--red)">完成</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">02</span>
+            <h3 class="cat-title">生活</h3>
+            <span class="cat-count">2</span>
+            <div class="cat-ops">
+              <button class="copy-tag">复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-04</span>
+              <div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div>
+            </article>
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-05</span>
+              <div class="card-body"><b>下班顺路买牛奶和苹果</b></div>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右键菜单示意 -->
+      <div class="ctx-menu" id="ctx-menu" style="display:none">
+        <button class="hl"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg>完成并归档</button>
+        <button><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制为文本</button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>移动到分类…</button>
+        <hr>
+        <button class="danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>移入回收站</button>
+      </div>
+    </div>
+
+    <!-- 视图 5：搜索过滤态 -->
+    <div class="sheet view-panel" id="panel-search">
+      <div class="sheet-head">
+        <h2>搜索：“实验” <span class="badge blue">命中 2 条</span></h2>
+        <div class="right"><button class="btn">清除搜索 (Esc)</button></div>
+      </div>
+      <div class="cats">
+        <section class="cat">
+          <div class="cat-header">
+            <span class="cat-code">01</span>
+            <h3 class="cat-title">课程</h3>
+            <span class="cat-count">2</span>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"></button>
+              <span class="card-id">SP-02</span>
+              <div class="card-body"><b>查下周<mark>实验</mark>课时间表</b><p>确认是否需要提前下载仿真环境镜像。</p></div>
+            </article>
+            <article class="card">
+              <button class="card-check"></button>
+              <span class="card-id">SP-03</span>
+              <div class="card-body"><b>整理期中论文提纲</b><p>2. 补齐<mark>实验</mark>对比表</p></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 视图 6：归档与回收站 -->
+    <div class="sheet view-panel" id="panel-records">
+      <div class="sheet-head">
+        <h2>记录管理 <span class="badge blue">14</span></h2>
+        <div class="right"><button class="btn">← 返回全部待办</button></div>
+      </div>
+      <div class="record-tabs">
+        <button class="active">归档 · 12</button>
+        <button>回收站 · 2</button>
+      </div>
+      <div class="items">
+        <article class="rec-card">
+          <div>
+            <span class="rec-tag">课程</span>
+            <div class="card-body"><b>提交数字电路第二次作业</b><p>已导出 PDF 并上传课程平台。</p></div>
+          </div>
+          <button class="btn">恢复为待办</button>
+        </article>
+        <article class="rec-card">
+          <div>
+            <span class="rec-tag">生活</span>
+            <div class="card-body"><b>预约牙科常规洗牙</b></div>
+          </div>
+          <button class="btn">恢复为待办</button>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <!-- 跨端粘贴导入弹窗 -->
+  <div class="modal-backdrop" id="paste-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>跨端粘贴导入</h3>
+        <button class="icon-btn">✕</button>
+      </div>
+      <p class="modal-desc">将手机或其他设备复制的分类与事项粘贴到下方；若存在同名分类，将自动合并追加到该分类末尾。</p>
+      <textarea readonly># 课程
+- 预习第四章习题
+  重点看第 3、5 题推导过程
+- 打印实验指导书
+
+# 考试
+- 核对考场座位号与准考证</textarea>
+      <div class="parse-preview">
+        <strong>PREVIEW · 预计导入 3 条事项</strong>
+        <span>• 合并到已有分类「课程」末尾：+2 条（含 1 条多行正文）</span>
+        <span>• 新建分类「考试」：+1 条</span>
+      </div>
+      <div class="modal-foot">
+        <button class="btn">取消</button>
+        <button class="btn red">确认导入 (3 条)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 撤销 Toast -->
+<div class="toast" id="undo-toast">
+  <span>已完成「复习第一章」，移入归档</span>
+  <button>撤销 (Ctrl+Z)</button>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.state-tabs button');
+const panelDoc = document.getElementById('panel-doc');
+const panelSearch = document.getElementById('panel-search');
+const panelRecords = document.getElementById('panel-records');
+const pasteModal = document.getElementById('paste-modal');
+const ctxMenu = document.getElementById('ctx-menu');
+const undoToast = document.getElementById('undo-toast');
+const dragSlot = document.getElementById('drag-slot');
+const cardDrag = document.getElementById('card-drag-target');
+const sbSearch = document.getElementById('sb-search');
+const sbSearchText = document.getElementById('sb-search-text');
+const navHome = document.getElementById('nav-home');
+const navArchive = document.getElementById('nav-archive');
+
+function setState(st) {
+  tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.state === st)));
+  [panelDoc, panelSearch, panelRecords].forEach(p => p.classList.remove('active'));
+  pasteModal.classList.remove('open');
+  ctxMenu.style.display = 'none';
+  undoToast.classList.remove('show');
+  dragSlot.style.display = 'none';
+  cardDrag.classList.remove('floating');
+  sbSearch.classList.remove('focused');
+  sbSearchText.className = 'ph';
+  sbSearchText.textContent = '搜索事项…';
+  navHome.classList.add('active');
+  navArchive.classList.remove('active');
+
+  if (st === 'home') {
+    panelDoc.classList.add('active');
+  } else if (st === 'paste') {
+    panelDoc.classList.add('active');
+    pasteModal.classList.add('open');
+  } else if (st === 'menu') {
+    panelDoc.classList.add('active');
+    ctxMenu.style.display = 'block';
+    undoToast.classList.add('show');
+  } else if (st === 'drag') {
+    panelDoc.classList.add('active');
+    dragSlot.style.display = 'flex';
+    cardDrag.classList.add('floating');
+  } else if (st === 'search') {
+    panelSearch.classList.add('active');
+    sbSearch.classList.add('focused');
+    sbSearchText.className = 'val';
+    sbSearchText.textContent = '实验';
+  } else if (st === 'records') {
+    panelRecords.classList.add('active');
+    navHome.classList.remove('active');
+    navArchive.classList.add('active');
+  }
+}
+
+tabs.forEach(b => b.addEventListener('click', () => setState(b.dataset.state)));
+</script>
+</body>
+</html>

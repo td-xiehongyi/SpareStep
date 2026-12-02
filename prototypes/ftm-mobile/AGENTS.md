@@ -83,3 +83,13 @@ When any text-entry control loses focus, dismiss the simulated keyboard. If the 
 ## Static visual baseline
 
 Use [SpareStep detailed static v1](public/sparestep-detailed.html) as the user-selected visual reference for future prototype edits, including screen layout, palette, and depicted UI states. See [the baseline decision](../../.team/changes/product-20261125-detailed-static-baseline.md).
+
+## 事项拖拽反馈
+
+通过九点柄拖动时，完整语句块随指针连续移动，松开时从释放位置过渡到落点。见 ../../.team/changes/product-20261125-drag-follow.md。
+
+移动事项时，相邻事项应在松手前平滑让出插入位置，见 ../../.team/changes/product-20261125-drag-reflow.md。
+
+分类拖动时，标题和当前可见事项整组跟随，其他分类提前让位。分类与事项拖拽保持连续，支持减少动态效果。见 ../../.team/changes/product-20261125-category-drag.md。
+
+事项长按完成时背景轻微模糊，目标保持清晰并逐渐增强抖动，减少动态效果时保留聚焦与进度反馈。见 ../../.team/changes/product-20261125-hold-focus.md。

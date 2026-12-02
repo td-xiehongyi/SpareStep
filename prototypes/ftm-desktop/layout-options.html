@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpareStep · 电脑端主界面布局方案对比</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --desk:#ECE8E0; --desk-2:#E4DFD5;
+  --paper:#FAF8F3; --paper-2:#F3F0E9; --paper-3:#EBE7DE;
+  --ink:#2B2722; --ink-2:#5F584F; --ink-3:#978F84; --line:#DDD6CA; --line-2:#E9E4DA;
+  --sage:#EEF2E8; --sage-b:#D4DCCA; --sage-i:#5A7353;
+  --mist:#ECF1F3; --mist-b:#D2DCE1; --mist-i:#4E6779;
+  --sand:#F6F0E4; --sand-b:#E5DAC5; --sand-i:#8C6C42;
+  --mauve:#F3EDF0; --mauve-b:#E2D5DC; --mauve-i:#7C5A6A;
+  --accent:#5E7A5A; --accent-soft:#E3EADD;
+  --danger:#A9533F;
+  --wob:11px 13px 10px 12px / 12px 10px 13px 11px;
+  --shadow-card:0 1px 0 rgba(70,52,34,.05),0 2px 6px -3px rgba(70,52,34,.14);
+  --shadow-sheet:0 14px 36px -22px rgba(45,35,22,.28),0 1px 2px rgba(45,35,22,.08);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .29 0 0 0 0 .22 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--desk);
+  background-image:var(--grain);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.dots{width:17px;height:17px;fill:currentColor;stroke:none;flex:none}
+
+/* ---------- 顶部方案切换条（仅用于原型评审） ---------- */
+.switcher{
+  height:54px;
+  flex:none;
+  background:#2B2722;
+  color:#F6F2EA;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 20px;
+  gap:16px;
+  border-bottom:1px solid #3D3730;
+  z-index:50;
+}
+.sw-left{display:flex;align-items:center;gap:14px;min-width:0}
+.sw-badge{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#BFB7AA;white-space:nowrap}
+.sw-tabs{display:flex;gap:6px;background:#1F1C18;padding:4px;border-radius:10px}
+.sw-tabs button{
+  padding:6px 14px;
+  border-radius:7px;
+  font-size:13px;
+  color:#C8C0B4;
+  transition:background .15s,color .15s;
+  white-space:nowrap;
+}
+.sw-tabs button:hover{color:#fff}
+.sw-tabs button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:600}
+.sw-note{font-size:12px;color:#CFC7B9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 舞台容器 ---------- */
+.stage{flex:1;min-height:0;position:relative;overflow:hidden}
+.variant{display:none;height:100%}
+.variant.active{display:flex}
+
+/* ---------- 通用组件 ---------- */
+.k-sage{--k:var(--sage);--k-b:var(--sage-b);--k-i:var(--sage-i)}
+.k-mist{--k:var(--mist);--k-b:var(--mist-b);--k-i:var(--mist-i)}
+.k-sand{--k:var(--sand);--k-b:var(--sand-b);--k-i:var(--sand-i)}
+.k-mauve{--k:var(--mauve);--k-b:var(--mauve-b);--k-i:var(--mauve-i)}
+
+.btn-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  height:32px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--line);background:var(--paper);
+  font-size:13px;color:var(--ink-2);
+  transition:background .12s,border-color .12s,color .12s;
+}
+.btn-pill:hover{background:var(--paper-2);border-color:#CFC7B9;color:var(--ink)}
+.btn-pill.primary{background:var(--accent-soft);border-color:#C7D6C0;color:#3D5438;font-weight:550}
+.btn-pill.primary:hover{background:#D8E4D0}
+
+.kbd{
+  display:inline-block;padding:1px 5px;border-radius:5px;
+  font-size:11px;color:var(--ink-3);
+  background:var(--paper-2);border:1px solid var(--line);
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
+
+.icon-btn{
+  display:inline-grid;place-items:center;
+  width:28px;height:28px;border-radius:7px;
+  color:var(--ink-3);
+  transition:background .12s,color .12s;
+}
+.icon-btn:hover{background:rgba(43,39,34,.07);color:var(--ink)}
+.icon-btn.danger:hover{background:rgba(169,83,63,.11);color:var(--danger)}
+
+.dot{width:8px;height:8px;border-radius:50%;background:var(--k-i);flex:none}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  height:34px;padding:0 10px;border-radius:9px;
+  background:var(--paper);border:1px solid var(--line);
+  color:var(--ink-3);font-size:13px;
+}
+.search-box span{flex:1}
+
+/* 事项卡片 */
+.card{
+  position:relative;
+  display:flex;align-items:flex-start;gap:6px;
+  background:var(--k);border:1px solid var(--k-b);
+  border-radius:var(--wob);box-shadow:var(--shadow-card);
+  padding:12px 10px 12px 14px;
+  transition:border-color .14s,box-shadow .14s,transform .14s;
+}
+.card:hover{border-color:var(--k-i);box-shadow:0 4px 12px -6px rgba(45,35,22,.18)}
+.card.editing{background:var(--paper);border-color:var(--ink-2);box-shadow:0 0 0 3px rgba(94,122,90,.15)}
+.card-body{flex:1;min-width:0;line-height:1.6}
+.card-body b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+.card-body p{font-size:13.5px;color:var(--ink-2);margin-top:2px;white-space:pre-line}
+.card-actions{
+  display:flex;align-items:center;gap:2px;
+  opacity:0;transition:opacity .12s;
+  flex:none;margin-top:-2px;
+}
+.card:hover .card-actions,
+.card.show-actions .card-actions{opacity:1}
+.card-grip{color:var(--ink-3);cursor:grab;padding:4px 2px}
+
+.cat-header{
+  display:flex;align-items:center;gap:7px;
+  margin-bottom:10px;min-height:34px;
+}
+.cat-bar{width:4px;height:16px;border-radius:3px;background:var(--k-i);flex:none}
+.cat-title{font-size:18px;font-weight:720;letter-spacing:-.01em;flex:1;min-width:0}
+.cat-count{font-size:12px;color:var(--ink-3);margin-right:4px}
+.cat-ops{display:flex;align-items:center;gap:3px}
+.cat-ops .copy-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  height:26px;padding:0 8px;border-radius:7px;
+  font-size:12px;color:var(--ink-2);
+  border:1px solid transparent;
+  opacity:0;transition:opacity .12s,background .12s,border-color .12s;
+}
+.cat-block:hover .cat-ops .copy-tag,
+.cat-block.show-cat-ops .cat-ops .copy-tag{opacity:1}
+.cat-ops .copy-tag:hover{background:var(--paper-2);border-color:var(--line);color:var(--ink)}
+.cat-add{
+  width:28px;height:28px;border-radius:8px;
+  border:1px solid var(--line);background:var(--paper);
+  display:inline-grid;place-items:center;color:var(--ink-2);
+}
+.cat-add:hover{border-color:#C5BCAE;color:var(--ink)}
+
+/* 底部说明条 */
+.pros-bar{
+  position:fixed;right:18px;bottom:16px;z-index:40;
+  max-width:340px;
+  background:rgba(250,248,243,.95);
+  backdrop-filter:blur(8px);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 14px;
+  box-shadow:var(--shadow-sheet);
+  font-size:12.5px;line-height:1.6;color:var(--ink-2);
+}
+.pros-bar strong{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+
+/* =========================================================
+   方案 A：左大纲 + 中间活页纸文档流
+   ========================================================= */
+.layout-a{width:100%;height:100%}
+.a-sidebar{
+  width:252px;flex:none;
+  background:var(--paper-2);
+  background-image:var(--grain);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;
+  padding:18px 14px 16px;
+  gap:16px;
+}
+.a-brand{padding:0 6px}
+.a-brand h1{font-size:22px;font-weight:750;letter-spacing:-.03em}
+.a-brand p{font-size:12px;color:var(--ink-3);margin-top:2px}
+.a-section-label{
+  font-size:11px;letter-spacing:.1em;color:var(--ink-3);
+  padding:0 8px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
+}
+.a-nav{display:flex;flex-direction:column;gap:2px}
+.a-nav button{
+  display:flex;align-items:center;gap:9px;
+  height:34px;padding:0 9px;border-radius:8px;
+  font-size:13.5px;color:var(--ink-2);text-align:left;
+}
+.a-nav button:hover{background:var(--paper-3);color:var(--ink)}
+.a-nav button.active{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:var(--shadow-card)}
+.a-nav .cnt{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.a-spacer{flex:1}
+.a-transfer{
+  border-top:1px solid var(--line);
+  padding-top:12px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.a-transfer .btn-pill{justify-content:center;width:100%}
+
+.a-main{
+  flex:1;min-width:0;overflow-y:auto;
+  padding:28px 36px 96px;
+  display:flex;justify-content:center;
+}
+.a-sheet{
+  width:100%;max-width:740px;height:max-content;
+  background:var(--paper);
+  background-image:var(--grain);
+  border:1px solid var(--line);
+  border-radius:16px;
+  box-shadow:var(--shadow-sheet);
+  padding:28px 34px 40px;
+}
+.a-sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:18px;margin-bottom:24px;
+  border-bottom:1px solid var(--line-2);
+}
+.a-sheet-head h2{font-size:15px;font-weight:600;color:var(--ink-2)}
+.a-sheet-head .actions{display:flex;gap:8px;align-items:center}
+.a-cats{display:flex;flex-direction:column;gap:28px}
+.a-items{display:grid;gap:10px}
+
+/* =========================================================
+   方案 B：横向多列看板
+   ========================================================= */
+.layout-b{width:100%;height:100%;flex-direction:column}
+.topbar{
+  height:56px;flex:none;
+  background:var(--paper);
+  background-image:var(--grain);
+  border-bottom:1px solid var(--line);
+  padding:0 22px;
+  display:flex;align-items:center;gap:14px;
+}
+.topbar h1{font-size:21px;font-weight:750;letter-spacing:-.03em;margin-right:6px}
+.topbar .search-box{width:240px}
+.topbar .spacer{flex:1}
+.topbar .group{display:flex;align-items:center;gap:8px}
+
+.b-board{
+  flex:1;min-height:0;
+  overflow-x:auto;overflow-y:hidden;
+  padding:22px 22px 26px;
+  display:flex;gap:18px;align-items:flex-start;
+}
+.b-col{
+  width:326px;flex:none;max-height:100%;
+  background:var(--paper);
+  background-image:var(--grain);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:var(--shadow-card);
+  display:flex;flex-direction:column;
+  padding:14px 14px 16px;
+}
+.b-col-list{
+  overflow-y:auto;
+  display:grid;gap:10px;
+  padding-right:2px;
+}
+.b-col-add{
+  margin-top:10px;
+  height:36px;border-radius:9px;
+  border:1px dashed var(--line);
+  color:var(--ink-3);font-size:13px;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.b-col-add:hover{background:var(--paper-2);color:var(--ink-2);border-color:#C5BCAE}
+.b-new-col{
+  width:240px;flex:none;height:54px;
+  border:1.5px dashed #CFC7B9;border-radius:14px;
+  color:var(--ink-3);font-size:13.5px;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  background:rgba(250,248,243,.45);
+}
+.b-new-col:hover{background:var(--paper);color:var(--ink-2)}
+
+/* =========================================================
+   方案 C：桌面双列活页卡片网格
+   ========================================================= */
+.layout-c{width:100%;height:100%;flex-direction:column}
+.c-main{
+  flex:1;min-height:0;overflow-y:auto;
+  padding:24px 30px 96px;
+}
+.c-wrap{max-width:1180px;margin:0 auto}
+.c-subbar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:18px;gap:12px;
+}
+.c-pills{display:flex;gap:8px;flex-wrap:wrap}
+.c-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  height:30px;padding:0 11px;border-radius:999px;
+  background:var(--paper);border:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);
+}
+.c-pill.active{background:#2B2722;border-color:#2B2722;color:#FAF8F3}
+.c-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+  align-items:start;
+}
+.c-panel{
+  background:var(--paper);
+  background-image:var(--grain);
+  border:1px solid var(--line);
+  border-radius:15px;
+  box-shadow:var(--shadow-card);
+  padding:18px 20px 20px;
+}
+.c-panel .a-items{gap:10px}
+@media(max-width:900px){
+  .c-grid{grid-template-columns:1fr}
+}
+
+/* 粘贴提示条示意 */
+.paste-hint{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;color:var(--ink-3);
+  background:var(--paper-2);border:1px solid var(--line-2);
+  padding:4px 10px;border-radius:999px;
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部切换栏 -->
+<div class="switcher">
+  <div class="sw-left">
+    <span class="sw-badge">布局选型</span>
+    <div class="sw-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-target="a">方案 A · 左大纲 + 居中活页文档</button>
+      <button role="tab" aria-selected="false" data-target="b">方案 B · 横向多列看板</button>
+      <button role="tab" aria-selected="false" data-target="c">方案 C · 桌面双列活页网格</button>
+    </div>
+  </div>
+  <div class="sw-note">鼠标悬停在任意卡片或分类上，可预览桌面端快捷操作（完成 / 复制 / 删除）</div>
+</div>
+
+<!-- 舞台 -->
+<div class="stage">
+
+  <!-- ==================== 方案 A ==================== -->
+  <section class="variant layout-a active" id="view-a">
+    <aside class="a-sidebar">
+      <div class="a-brand">
+        <h1>SpareStep</h1>
+        <p>想起来就记下，有空时再看看。</p>
+      </div>
+
+      <div class="search-box">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>搜索事项…</span>
+        <span class="kbd">Ctrl K</span>
+      </div>
+
+      <div>
+        <div class="a-section-label"><span>分类大纲</span><span>3</span></div>
+        <nav class="a-nav">
+          <button class="active"><i class="dot k-sage"></i><span>课程</span><span class="cnt">3</span></button>
+          <button><i class="dot k-mist"></i><span>生活</span><span class="cnt">2</span></button>
+          <button><i class="dot k-sand"></i><span>随手记</span><span class="cnt">2</span></button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="a-section-label"><span>记录管理</span></div>
+        <nav class="a-nav">
+          <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M6 7v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M9 12h6"/></svg><span>归档</span><span class="cnt">12</span></button>
+          <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>回收站</span><span class="cnt">2</span></button>
+        </nav>
+      </div>
+
+      <div class="a-spacer"></div>
+
+      <div class="a-transfer">
+        <button class="btn-pill primary">
+          <svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+          粘贴导入 <span class="kbd">Ctrl V</span>
+        </button>
+        <button class="btn-pill">
+          <svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制全部为文本
+        </button>
+      </div>
+    </aside>
+
+    <main class="a-main">
+      <div class="a-sheet">
+        <div class="a-sheet-head">
+          <h2>全部待办 · 7 条</h2>
+          <div class="actions">
+            <span class="paste-hint">支持直接 <span class="kbd">Ctrl V</span> 粘贴跨端内容，同名分类自动合并</span>
+            <button class="btn-pill">+ 新建分类</button>
+          </div>
+        </div>
+
+        <div class="a-cats">
+          <!-- 分类 1 -->
+          <section class="cat-block k-sage show-cat-ops">
+            <div class="cat-header">
+              <button class="icon-btn" title="收起"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">课程</h3>
+              <span class="cat-count">3</span>
+              <div class="cat-ops">
+                <button class="copy-tag" title="复制整类为 Markdown"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+                <button class="cat-add" title="新增事项"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button class="icon-btn card-grip" title="拖动分类"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card show-actions">
+                <div class="card-body">
+                  <b>复习第一章</b>
+                  <p>把三个例题写在笔记里，对比一下课后习题第二题的推导步骤。</p>
+                </div>
+                <div class="card-actions">
+                  <button class="icon-btn" title="完成并归档"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn" title="复制此条"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger" title="移入回收站"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                  <button class="icon-btn card-grip" title="拖动或打开菜单"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-body">
+                  <b>查下周实验课时间表</b>
+                  <p>确认是否需要提前下载仿真环境镜像。</p>
+                </div>
+                <div class="card-actions">
+                  <button class="icon-btn" title="完成并归档"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn" title="复制此条"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger" title="移入回收站"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                  <button class="icon-btn card-grip"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+                </div>
+              </article>
+              <article class="card editing">
+                <div class="card-body">
+                  <b>整理期中论文提纲（编辑态示意）</b>
+                  <p>Ctrl+Enter 保存 · 支持正常框选复制正文 · 新空块输入 # 分类名 回车建分类</p>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 分类 2 -->
+          <section class="cat-block k-mist">
+            <div class="cat-header">
+              <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">生活</h3>
+              <span class="cat-count">2</span>
+              <div class="cat-ops">
+                <button class="copy-tag"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button class="icon-btn card-grip"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card">
+                <div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div>
+                <div class="card-actions">
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                </div>
+              </article>
+              <article class="card">
+                <div class="card-body"><b>下班顺路买牛奶和苹果</b></div>
+                <div class="card-actions">
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- 分类 3 -->
+          <section class="cat-block k-sand">
+            <div class="cat-header">
+              <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">随手记</h3>
+              <span class="cat-count">2</span>
+              <div class="cat-ops">
+                <button class="copy-tag"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card">
+                <div class="card-body"><b>周末试一下新买的咖啡豆研磨度</b><p>手冲刻度调细半格试试看酸度变化。</p></div>
+                <div class="card-actions">
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="pros-bar">
+      <strong>方案 A · 左大纲 + 居中活页文档</strong>
+      长文本阅读最舒服，完整延续手账活页纸气质；与未来手机端结构 1:1 对应，窄屏时只需收起左侧栏即可。
+    </div>
+  </section>
+
+  <!-- ==================== 方案 B ==================== -->
+  <section class="variant layout-b" id="view-b">
+    <header class="topbar">
+      <h1>SpareStep</h1>
+      <div class="search-box">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>搜索事项…</span>
+        <span class="kbd">Ctrl K</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="group">
+        <button class="btn-pill primary">粘贴导入 <span class="kbd">Ctrl V</span></button>
+        <button class="btn-pill">复制全部</button>
+        <button class="btn-pill">归档 (12)</button>
+        <button class="btn-pill">回收站 (2)</button>
+      </div>
+    </header>
+
+    <main class="b-board">
+      <section class="b-col cat-block k-sage show-cat-ops">
+        <div class="cat-header">
+          <span class="cat-bar"></span>
+          <h3 class="cat-title">课程</h3>
+          <span class="cat-count">3</span>
+          <div class="cat-ops">
+            <button class="copy-tag">复制</button>
+            <button class="icon-btn card-grip"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+          </div>
+        </div>
+        <div class="b-col-list">
+          <article class="card show-actions">
+            <div class="card-body"><b>复习第一章</b><p>把三个例题写在笔记里，对比课后习题第二题的推导步骤。</p></div>
+            <div class="card-actions">
+              <button class="icon-btn" title="完成"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <button class="icon-btn" title="复制"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="icon-btn danger" title="删除"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+            </div>
+          </article>
+          <article class="card"><div class="card-body"><b>查下周实验课时间表</b><p>确认是否需要提前下载仿真环境镜像。</p></div></article>
+          <article class="card"><div class="card-body"><b>整理期中论文提纲</b></div></article>
+        </div>
+        <button class="b-col-add">+ 在课程新增事项</button>
+      </section>
+
+      <section class="b-col cat-block k-mist">
+        <div class="cat-header">
+          <span class="cat-bar"></span>
+          <h3 class="cat-title">生活</h3>
+          <span class="cat-count">2</span>
+          <div class="cat-ops"><button class="copy-tag">复制</button></div>
+        </div>
+        <div class="b-col-list">
+          <article class="card"><div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div></article>
+          <article class="card"><div class="card-body"><b>下班顺路买牛奶和苹果</b></div></article>
+        </div>
+        <button class="b-col-add">+ 在生活新增事项</button>
+      </section>
+
+      <section class="b-col cat-block k-sand">
+        <div class="cat-header">
+          <span class="cat-bar"></span>
+          <h3 class="cat-title">随手记</h3>
+          <span class="cat-count">2</span>
+          <div class="cat-ops"><button class="copy-tag">复制</button></div>
+        </div>
+        <div class="b-col-list">
+          <article class="card"><div class="card-body"><b>周末试一下新买的咖啡豆研磨度</b><p>手冲刻度调细半格试试看。</p></div></article>
+          <article class="card"><div class="card-body"><b>看《设计心理学》第四章</b></div></article>
+        </div>
+        <button class="b-col-add">+ 在随手记新增事项</button>
+      </section>
+
+      <section class="b-col cat-block k-mauve">
+        <div class="cat-header">
+          <span class="cat-bar"></span>
+          <h3 class="cat-title">考试</h3>
+          <span class="cat-count">1</span>
+          <div class="cat-ops"><button class="copy-tag">复制</button></div>
+        </div>
+        <div class="b-col-list">
+          <article class="card"><div class="card-body"><b>打印准考证与复习重点清单</b></div></article>
+        </div>
+        <button class="b-col-add">+ 在考试新增事项</button>
+      </section>
+
+      <button class="b-new-col">+ 新建分类</button>
+    </main>
+
+    <div class="pros-bar">
+      <strong>方案 B · 横向多列看板</strong>
+      一眼扫完所有分类，跨分类左右拖拽最直观；缺点是长文事项较窄、分类多于 4 列时需要横向滚动，与手机端竖向文档流差异较大。
+    </div>
+  </section>
+
+  <!-- ==================== 方案 C ==================== -->
+  <section class="variant layout-c" id="view-c">
+    <header class="topbar">
+      <h1>SpareStep</h1>
+      <div class="search-box">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>搜索事项…</span>
+        <span class="kbd">Ctrl K</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="group">
+        <button class="btn-pill primary">粘贴导入 <span class="kbd">Ctrl V</span></button>
+        <button class="btn-pill">复制全部</button>
+        <button class="btn-pill">归档 (12)</button>
+        <button class="btn-pill">回收站 (2)</button>
+      </div>
+    </header>
+
+    <main class="c-main">
+      <div class="c-wrap">
+        <div class="c-subbar">
+          <div class="c-pills">
+            <button class="c-pill active">全部分类</button>
+            <button class="c-pill"><i class="dot k-sage"></i>课程 3</button>
+            <button class="c-pill"><i class="dot k-mist"></i>生活 2</button>
+            <button class="c-pill"><i class="dot k-sand"></i>随手记 2</button>
+            <button class="c-pill"><i class="dot k-mauve"></i>考试 1</button>
+          </div>
+          <button class="btn-pill">+ 新建分类</button>
+        </div>
+
+        <div class="c-grid">
+          <section class="c-panel cat-block k-sage show-cat-ops">
+            <div class="cat-header">
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">课程</h3>
+              <span class="cat-count">3</span>
+              <div class="cat-ops">
+                <button class="copy-tag">复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card show-actions">
+                <div class="card-body"><b>复习第一章</b><p>把三个例题写在笔记里，对比课后习题第二题的推导步骤。</p></div>
+                <div class="card-actions">
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+                  <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                  <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                </div>
+              </article>
+              <article class="card"><div class="card-body"><b>查下周实验课时间表</b><p>确认是否需要提前下载仿真环境镜像。</p></div></article>
+              <article class="card"><div class="card-body"><b>整理期中论文提纲</b></div></article>
+            </div>
+          </section>
+
+          <section class="c-panel cat-block k-mist">
+            <div class="cat-header">
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">生活</h3>
+              <span class="cat-count">2</span>
+              <div class="cat-ops">
+                <button class="copy-tag">复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card"><div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div></article>
+              <article class="card"><div class="card-body"><b>下班顺路买牛奶和苹果</b></div></article>
+            </div>
+          </section>
+
+          <section class="c-panel cat-block k-sand">
+            <div class="cat-header">
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">随手记</h3>
+              <span class="cat-count">2</span>
+              <div class="cat-ops">
+                <button class="copy-tag">复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card"><div class="card-body"><b>周末试一下新买的咖啡豆研磨度</b><p>手冲刻度调细半格试试看酸度变化。</p></div></article>
+              <article class="card"><div class="card-body"><b>看《设计心理学》第四章</b></div></article>
+            </div>
+          </section>
+
+          <section class="c-panel cat-block k-mauve">
+            <div class="cat-header">
+              <span class="cat-bar"></span>
+              <h3 class="cat-title">考试</h3>
+              <span class="cat-count">1</span>
+              <div class="cat-ops">
+                <button class="copy-tag">复制本类</button>
+                <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="a-items">
+              <article class="card"><div class="card-body"><b>打印准考证与复习重点清单</b></div></article>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <div class="pros-bar">
+      <strong>方案 C · 桌面双列活页网格</strong>
+      宽屏利用率高、不用横向滚动，单卡片宽度比看板宽裕，窄屏自然折回单列；但在某分类特别长时，左右两列高度会不太齐。
+    </div>
+  </section>
+
+</div>
+
+<script>
+const tabs = document.querySelectorAll('.sw-tabs button');
+const views = {
+  a: document.getElementById('view-a'),
+  b: document.getElementById('view-b'),
+  c: document.getElementById('view-c'),
+};
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabs.forEach(t => t.setAttribute('aria-selected', 'false'));
+    btn.setAttribute('aria-selected', 'true');
+    Object.values(views).forEach(v => v.classList.remove('active'));
+    views[btn.dataset.target].classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

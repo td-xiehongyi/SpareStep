@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpareStep · 高差异化 5 套风格对比（ui.oiloil.org）</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#111;color:#fff;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.dots{width:15px;height:15px;fill:currentColor;stroke:none;flex:none}
+
+/* ---------- 顶部评审切换条 ---------- */
+.switcher{
+  height:54px;flex:none;
+  background:#0D0F12;color:#ECEFF4;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;gap:14px;
+  border-bottom:1px solid #232830;
+  z-index:50;
+}
+.sw-left{display:flex;align-items:center;gap:12px;min-width:0}
+.sw-badge{font-size:11px;letter-spacing:.12em;color:#8A94A3;white-space:nowrap}
+.sw-tabs{display:flex;gap:4px;background:#171B21;padding:4px;border-radius:9px;overflow-x:auto}
+.sw-tabs button{
+  padding:6px 12px;border-radius:6px;font-size:12.5px;color:#A6B0BF;
+  transition:background .14s,color .14s;white-space:nowrap;
+}
+.sw-tabs button:hover{color:#fff}
+.sw-tabs button[aria-selected="true"]{background:#F8FAFC;color:#101418;font-weight:650}
+.sw-src{font-size:12px;color:#8A94A3;white-space:nowrap}
+.sw-src a{color:#B8C7DD;text-decoration:none}
+
+/* ---------- 通用骨架 ---------- */
+.app{
+  flex:1;min-height:0;display:flex;position:relative;
+  background:var(--bg);color:var(--ink);
+  transition:background .2s,color .2s;
+}
+.sidebar{
+  width:258px;flex:none;position:relative;z-index:2;
+  background:var(--sidebar);
+  border-right:1px solid var(--sidebar-border);
+  color:var(--sidebar-ink);
+  display:flex;flex-direction:column;
+  padding:22px 15px 16px;gap:18px;
+}
+.brand{padding:0 8px}
+.brand h1{font-family:var(--heading-font);font-size:22px;font-weight:750;letter-spacing:var(--heading-track);color:var(--sidebar-ink)}
+.brand p{font-size:12px;color:var(--sidebar-ink-3);margin-top:4px}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  height:35px;padding:0 11px;border-radius:var(--ctrl-radius);
+  background:var(--search-bg);border:1px solid var(--search-border);
+  color:var(--sidebar-ink-3);font-size:12.5px;
+}
+.search-box span{flex:1}
+.kbd{
+  display:inline-block;padding:1px 5px;border-radius:4px;
+  font-size:10.5px;color:var(--ink-3);
+  background:var(--kbd-bg);border:1px solid var(--line);
+  font-family:var(--mono);
+}
+.sidebar .kbd{color:var(--sidebar-ink-3);border-color:var(--sidebar-border);background:var(--sidebar-kbd)}
+
+.sec-label{
+  font-size:11px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--sidebar-ink-3);padding:0 9px;margin-bottom:6px;
+  display:flex;justify-content:space-between;font-family:var(--mono);
+}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{
+  display:flex;align-items:center;gap:9px;
+  height:34px;padding:0 10px;border-radius:var(--ctrl-radius);
+  font-size:13.5px;color:var(--sidebar-ink-2);text-align:left;
+  transition:background .12s,color .12s,border-color .12s;
+  border:1px solid transparent;
+}
+.nav button:hover{background:var(--sidebar-hover);color:var(--sidebar-ink)}
+.nav button.active{
+  background:var(--sidebar-active);color:var(--sidebar-active-ink);
+  font-weight:620;border-color:var(--sidebar-active-border);
+}
+.nav .mark{width:7px;height:7px;border-radius:50%;background:var(--sidebar-ink-3);flex:none}
+.nav button.active .mark{background:var(--accent)}
+.nav .cnt{margin-left:auto;font-size:11.5px;font-family:var(--mono);color:var(--sidebar-ink-3)}
+.nav button.active .cnt{color:var(--sidebar-active-ink);opacity:.8}
+.spacer{flex:1}
+
+.transfer{
+  border-top:1px solid var(--sidebar-border);
+  padding-top:13px;display:flex;flex-direction:column;gap:8px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:34px;padding:0 13px;border-radius:var(--btn-radius);
+  border:1px solid var(--btn-border);background:var(--btn-bg);
+  font-size:13px;color:var(--btn-ink);
+  transition:all .12s;
+}
+.btn:hover{background:var(--btn-hover);color:var(--ink)}
+.btn.solid{
+  background:var(--solid-bg);border-color:var(--solid-border);
+  color:var(--solid-ink);font-weight:620;
+}
+.btn.solid:hover{filter:brightness(1.06)}
+.btn.solid .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.24);color:var(--solid-ink)}
+
+/* ---------- 主工作区 ---------- */
+.main{
+  flex:1;min-width:0;overflow-y:auto;position:relative;z-index:2;
+  padding:28px 40px 96px;
+  display:flex;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:760px;height:max-content;
+  background:var(--surface);
+  border:var(--surface-border);
+  border-radius:var(--surface-radius);
+  box-shadow:var(--surface-shadow);
+  padding:var(--surface-pad);
+  position:relative;
+}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:16px;margin-bottom:24px;
+  border-bottom:1px solid var(--line);gap:12px;
+}
+.sheet-head h2{
+  font-family:var(--heading-font);
+  font-size:20px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;gap:10px;letter-spacing:var(--heading-track);
+}
+.sheet-head .meta-num{
+  font-family:var(--mono);font-size:11.5px;font-weight:600;
+  color:var(--badge-ink);background:var(--badge-bg);
+  border:1px solid var(--badge-border);
+  padding:2px 8px;border-radius:var(--badge-radius);
+}
+.sheet-head .right{display:flex;align-items:center;gap:10px}
+.hint-chip{font-size:12px;color:var(--ink-3)}
+
+.cats{display:flex;flex-direction:column;gap:28px}
+.cat-header{
+  display:flex;align-items:center;gap:9px;
+  margin-bottom:10px;min-height:32px;
+}
+.cat-code{
+  font-family:var(--mono);font-size:11px;font-weight:600;
+  color:var(--code-ink);background:var(--code-bg);
+  border:1px solid var(--code-border);
+  padding:1px 6px;border-radius:4px;
+}
+.cat-title{
+  font-family:var(--heading-font);
+  font-size:17.5px;font-weight:700;color:var(--ink);flex:1;
+}
+.cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-right:4px}
+.cat-ops{display:flex;align-items:center;gap:4px}
+.copy-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  height:26px;padding:0 9px;border-radius:var(--ctrl-radius);
+  font-size:12px;color:var(--ink-2);border:1px solid var(--line);
+  background:var(--btn-bg);
+  opacity:0;transition:all .12s;
+}
+.cat:hover .copy-tag,.cat.show-ops .copy-tag{opacity:1}
+.copy-tag:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+.icon-btn{
+  display:inline-grid;place-items:center;
+  width:28px;height:28px;border-radius:var(--ctrl-radius);
+  color:var(--ink-3);transition:all .12s;
+}
+.icon-btn:hover{background:var(--icon-hover);color:var(--ink)}
+.icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger)}
+.cat-add{
+  width:28px;height:28px;border-radius:var(--ctrl-radius);
+  border:1px solid var(--line);background:var(--btn-bg);
+  display:inline-grid;place-items:center;color:var(--ink-2);
+}
+.cat-add:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+.items{display:grid;gap:var(--card-gap)}
+.card{
+  display:flex;align-items:flex-start;gap:11px;
+  background:var(--card-bg);
+  border:var(--card-border);
+  border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow);
+  padding:var(--card-pad);
+  transition:all .14s;
+  position:relative;
+}
+.card:hover{background:var(--card-hover);border-color:var(--card-hover-border)}
+.card.editing{
+  background:var(--card-edit-bg);
+  border-color:var(--card-edit-border);
+  box-shadow:var(--card-edit-shadow);
+}
+.card-check{
+  width:17px;height:17px;margin-top:3px;flex:none;
+  border-radius:var(--check-radius);border:1.5px solid var(--check-border);
+  background:var(--check-bg);
+  display:inline-grid;place-items:center;color:transparent;
+  transition:all .12s;
+}
+.card-check:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.card-id{font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:3px;flex:none}
+.card-body{flex:1;min-width:0;line-height:1.6}
+.card-body b{display:block;font-size:14.5px;font-weight:620;color:var(--ink)}
+.card-body p{font-size:13px;color:var(--ink-2);margin-top:2px;white-space:pre-line}
+.card-actions{
+  display:flex;align-items:center;gap:2px;
+  opacity:0;transition:opacity .12s;flex:none;margin-top:-2px;
+}
+.card:hover .card-actions,.card.show-actions .card-actions{opacity:1}
+
+/* ================================================================
+   1. 声场 · 暗室（纯暗绿黑控制室 + 骨白正文 + 青柠信号色）
+   ================================================================ */
+.app[data-theme="sonar"]{
+  --bg:#0E1512;
+  --sidebar:#080D0B;
+  --sidebar-border:#1C2923;
+  --sidebar-ink:#E9EEE9;
+  --sidebar-ink-2:#9FB0A6;
+  --sidebar-ink-3:#5E7267;
+  --sidebar-hover:#121D18;
+  --sidebar-active:#16261E;
+  --sidebar-active-ink:#C4F564;
+  --sidebar-active-border:#284334;
+  --search-bg:#0D1511;
+  --search-border:#1E2E26;
+  --sidebar-kbd:#121E18;
+
+  --surface:#121B17;
+  --surface-border:1px solid #1F2E27;
+  --surface-shadow:none;
+  --surface-radius:10px;
+  --surface-pad:26px 30px 40px;
+
+  --card-bg:#16221D;
+  --card-hover:#1A2923;
+  --card-border:1px solid #22342C;
+  --card-hover-border:#385847;
+  --card-shadow:none;
+  --card-radius:8px;
+  --card-pad:13px 13px 13px 15px;
+  --card-edit-bg:#162720;
+  --card-edit-border:#B8F256;
+  --card-edit-shadow:0 0 0 2px rgba(184,242,86,.18);
+
+  --ink:#EBF0EB;
+  --ink-2:#9CAE9F;
+  --ink-3:#63776B;
+  --line:#203028;
+  --accent:#B8F256;
+  --accent-soft:rgba(184,242,86,.12);
+  --danger:#F07167;
+  --danger-soft:rgba(240,113,103,.14);
+
+  --solid-bg:#B8F256;
+  --solid-border:#B8F256;
+  --solid-ink:#09110D;
+  --btn-bg:#141F1A;
+  --btn-border:#24362E;
+  --btn-ink:#B8C9BF;
+  --btn-hover:#1C2C25;
+  --icon-hover:rgba(184,242,86,.1);
+  --kbd-bg:#16221D;
+
+  --badge-bg:rgba(184,242,86,.12);
+  --badge-ink:#C4F564;
+  --badge-border:rgba(184,242,86,.28);
+  --badge-radius:6px;
+  --code-bg:#182620;
+  --code-ink:#8DA898;
+  --code-border:#253A30;
+
+  --ctrl-radius:7px;
+  --btn-radius:7px;
+  --check-radius:4px;
+  --check-bg:#0D1511;
+  --check-border:#3B5446;
+  --heading-font:inherit;
+  --heading-track:-.02em;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:9px;
+}
+.app[data-theme="sonar"] .btn.solid .kbd{background:rgba(9,17,13,.16);border-color:rgba(9,17,13,.22);color:#09110D}
+.app[data-theme="sonar"] .card.editing::before{
+  content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;
+  border-radius:0 2px 2px 0;background:#B8F256;
+}
+
+/* ================================================================
+   2. W12 Riso（瑞士双专色孔版印刷：#F5F5F2 新闻纸 + #FF3B30 荧光朱红 + #1A44E6 深钴蓝）
+   ================================================================ */
+.app[data-theme="riso"]{
+  --bg:#F5F5F2;
+  --sidebar:#EFEFE9;
+  --sidebar-border:#161616;
+  --sidebar-ink:#141414;
+  --sidebar-ink-2:#3C3C3A;
+  --sidebar-ink-3:#6E6E6A;
+  --sidebar-hover:#E5E5DD;
+  --sidebar-active:#1A44E6;
+  --sidebar-active-ink:#FFFFFF;
+  --sidebar-active-border:#1A44E6;
+  --search-bg:#FFFFFF;
+  --search-border:#161616;
+  --sidebar-kbd:#F5F5F2;
+
+  --surface:#FFFFFF;
+  --surface-border:1.5px solid #161616;
+  --surface-shadow:6px 6px 0 #1A44E6;
+  --surface-radius:10px;
+  --surface-pad:28px 32px 42px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#FFF8F7;
+  --card-border:1.5px solid #1D1D1D;
+  --card-hover-border:#FF3B30;
+  --card-shadow:3px 3px 0 rgba(26,68,230,.14);
+  --card-radius:8px;
+  --card-pad:13px 13px 13px 15px;
+  --card-edit-bg:#FFF5F4;
+  --card-edit-border:#FF3B30;
+  --card-edit-shadow:4px 4px 0 #FF3B30;
+
+  --ink:#121212;
+  --ink-2:#464644;
+  --ink-3:#7A7A76;
+  --line:#DFDFD8;
+  --accent:#FF3B30;
+  --accent-soft:#FFEBE9;
+  --danger:#FF3B30;
+  --danger-soft:#FFEBE9;
+
+  --solid-bg:#141414;
+  --solid-border:#141414;
+  --solid-ink:#FFFFFF;
+  --btn-bg:#FFFFFF;
+  --btn-border:#161616;
+  --btn-ink:#141414;
+  --btn-hover:#F5F5F2;
+  --icon-hover:#EFEFE9;
+  --kbd-bg:#F5F5F2;
+
+  --badge-bg:#FF3B30;
+  --badge-ink:#FFFFFF;
+  --badge-border:#FF3B30;
+  --badge-radius:999px;
+  --code-bg:#1A44E6;
+  --code-ink:#FFFFFF;
+  --code-border:#1A44E6;
+
+  --ctrl-radius:999px;
+  --btn-radius:999px;
+  --check-radius:50%;
+  --check-bg:#FFFFFF;
+  --check-border:#161616;
+  --heading-font:inherit;
+  --heading-track:-.03em;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:11px;
+}
+.app[data-theme="riso"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(26,68,230,.16) 1px, transparent 1px);
+  background-size:14px 14px;
+}
+.app[data-theme="riso"] .nav button.active .mark{background:#FF3B30}
+
+/* ================================================================
+   3. W07 Forma（银盐黑白暗房 + 极细 #E03118 安全灯朱红光缝）
+   ================================================================ */
+.app[data-theme="forma"]{
+  --bg:#FFFFFF;
+  --sidebar:#111111;
+  --sidebar-border:#262626;
+  --sidebar-ink:#F7F7F7;
+  --sidebar-ink-2:#A3A3A3;
+  --sidebar-ink-3:#6B6B6B;
+  --sidebar-hover:#1C1C1C;
+  --sidebar-active:#FFFFFF;
+  --sidebar-active-ink:#111111;
+  --sidebar-active-border:#FFFFFF;
+  --search-bg:#191919;
+  --search-border:#2E2E2E;
+  --sidebar-kbd:#222222;
+
+  --surface:#FFFFFF;
+  --surface-border:none;
+  --surface-shadow:none;
+  --surface-radius:0px;
+  --surface-pad:18px 16px 52px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#F7F7F7;
+  --card-border:1px solid #E5E5E5;
+  --card-hover-border:#111111;
+  --card-shadow:none;
+  --card-radius:2px;
+  --card-pad:14px 14px 14px 16px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#111111;
+  --card-edit-shadow:inset 3px 0 0 #E03118;
+
+  --ink:#111111;
+  --ink-2:#525252;
+  --ink-3:#8A8A8A;
+  --line:#E5E5E5;
+  --accent:#E03118;
+  --accent-soft:#FDF0EE;
+  --danger:#E03118;
+  --danger-soft:#FDF0EE;
+
+  --solid-bg:#E03118;
+  --solid-border:#E03118;
+  --solid-ink:#FFFFFF;
+  --btn-bg:#FFFFFF;
+  --btn-border:#D4D4D4;
+  --btn-ink:#171717;
+  --btn-hover:#F5F5F5;
+  --icon-hover:#EFEFEF;
+  --kbd-bg:#F5F5F5;
+
+  --badge-bg:#111111;
+  --badge-ink:#FFFFFF;
+  --badge-border:#111111;
+  --badge-radius:2px;
+  --code-bg:#F4F4F4;
+  --code-ink:#111111;
+  --code-border:#D9D9D9;
+
+  --ctrl-radius:2px;
+  --btn-radius:999px;
+  --check-radius:2px;
+  --check-bg:#FFFFFF;
+  --check-border:#111111;
+  --heading-font:"Georgia","Songti SC","Noto Serif SC",serif;
+  --heading-track:-.015em;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:10px;
+}
+.app[data-theme="forma"] .sidebar::after{
+  content:"";position:absolute;top:0;right:-2px;bottom:0;width:3px;
+  background:linear-gradient(180deg, transparent 0%, #E03118 28%, #E03118 72%, transparent 100%);
+  box-shadow:0 0 14px rgba(224,49,24,.65);
+}
+.app[data-theme="forma"] .sidebar .btn:not(.solid){
+  background:#1C1C1C;border-color:#333;color:#E5E5E5;
+}
+
+/* ================================================================
+   4. W19 Monolith（#EAECEB 冷矿石网格 + #2A0F14 浓缩酒红侧栏 + 阳极氧化硬件质感）
+   ================================================================ */
+.app[data-theme="monolith"]{
+  --bg:#EAECEB;
+  --sidebar:#2A0F14;
+  --sidebar-border:#401A21;
+  --sidebar-ink:#F6F1F2;
+  --sidebar-ink-2:#C9B2B7;
+  --sidebar-ink-3:#8E6D74;
+  --sidebar-hover:#38161C;
+  --sidebar-active:#5E1B28;
+  --sidebar-active-ink:#FFFFFF;
+  --sidebar-active-border:#7A2737;
+  --search-bg:#1F0A0E;
+  --search-border:#451C24;
+  --sidebar-kbd:#35141A;
+
+  --surface:#FFFFFF;
+  --surface-border:1px solid #D8DCDA;
+  --surface-shadow:0 18px 40px -28px rgba(42,15,20,.26),0 1px 2px rgba(0,0,0,.04);
+  --surface-radius:12px;
+  --surface-pad:28px 34px 44px;
+
+  --card-bg:#F7F8F7;
+  --card-hover:#FFFFFF;
+  --card-border:1px solid #DFE3E1;
+  --card-hover-border:#5E1B28;
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  --card-radius:9px;
+  --card-pad:13px 14px 13px 16px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#5E1B28;
+  --card-edit-shadow:0 0 0 3px rgba(94,27,40,.14);
+
+  --ink:#17191A;
+  --ink-2:#565B5E;
+  --ink-3:#8B9194;
+  --line:#E3E6E4;
+  --accent:#5E1B28;
+  --accent-soft:#F6ECEE;
+  --danger:#8E2436;
+  --danger-soft:#F8ECEE;
+
+  --solid-bg:#5E1B28;
+  --solid-border:#7A2737;
+  --solid-ink:#FFFFFF;
+  --btn-bg:#FFFFFF;
+  --btn-border:#D6DAD8;
+  --btn-ink:#2B2F31;
+  --btn-hover:#F2F4F3;
+  --icon-hover:#ECEFED;
+  --kbd-bg:#EFF1F0;
+
+  --badge-bg:#F6ECEE;
+  --badge-ink:#5E1B28;
+  --badge-border:#DEC4C9;
+  --badge-radius:6px;
+  --code-bg:#EFF1F0;
+  --code-ink:#565B5E;
+  --code-border:#D8DCDA;
+
+  --ctrl-radius:7px;
+  --btn-radius:8px;
+  --check-radius:5px;
+  --check-bg:#FFFFFF;
+  --check-border:#B8BFBC;
+  --heading-font:inherit;
+  --heading-track:-.03em;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:9px;
+}
+.app[data-theme="monolith"]::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(to right, rgba(42,15,20,.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42,15,20,.045) 1px, transparent 1px);
+  background-size:48px 48px;
+}
+.app[data-theme="monolith"] .sidebar .btn:not(.solid){
+  background:#38161C;border-color:#53232C;color:#E7D6D9;
+}
+.app[data-theme="monolith"] .nav button.active .mark{background:#F5C6CE}
+
+/* ================================================================
+   5. W20 Aquarelle（霍克尼式日光泳池：冰蓝松石水波底 + 悬浮纯白画布 + #0099D8 天青）
+   ================================================================ */
+.app[data-theme="aquarelle"]{
+  --bg:
+    radial-gradient(ellipse 60% 45% at 85% 15%, rgba(162,232,248,.58), transparent 68%),
+    radial-gradient(ellipse 55% 50% at 22% 85%, rgba(0,153,216,.24), transparent 65%),
+    linear-gradient(150deg, #E8F7FC 0%, #D4F0F9 48%, #EBF8FC 100%);
+  --sidebar:rgba(255,255,255,.78);
+  --sidebar-border:rgba(0,153,216,.16);
+  --sidebar-ink:#0C2D42;
+  --sidebar-ink-2:#3C647D;
+  --sidebar-ink-3:#7397AD;
+  --sidebar-hover:rgba(0,153,216,.08);
+  --sidebar-active:#FFFFFF;
+  --sidebar-active-ink:#007DB3;
+  --sidebar-active-border:rgba(0,153,216,.24);
+  --search-bg:rgba(255,255,255,.92);
+  --search-border:rgba(0,153,216,.2);
+  --sidebar-kbd:#EEF8FC;
+
+  --surface:rgba(255,255,255,.94);
+  --surface-border:1px solid rgba(255,255,255,.95);
+  --surface-shadow:0 22px 48px -24px rgba(0,104,152,.25),0 2px 6px rgba(0,104,152,.07);
+  --surface-radius:18px;
+  --surface-pad:30px 36px 46px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#F4FBFE;
+  --card-border:1px solid #DFF0F7;
+  --card-hover-border:#66C7ED;
+  --card-shadow:0 2px 8px -4px rgba(0,118,170,.1);
+  --card-radius:12px;
+  --card-pad:14px 14px 14px 16px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#0099D8;
+  --card-edit-shadow:0 0 0 3px rgba(0,153,216,.16);
+
+  --ink:#0D2E44;
+  --ink-2:#466C84;
+  --ink-3:#7A9CB2;
+  --line:#E3F2F8;
+  --accent:#0099D8;
+  --accent-soft:#E6F6FD;
+  --danger:#D9534F;
+  --danger-soft:#FDECEC;
+
+  --solid-bg:#0099D8;
+  --solid-border:#0099D8;
+  --solid-ink:#FFFFFF;
+  --btn-bg:#FFFFFF;
+  --btn-border:#CFE8F3;
+  --btn-ink:#2B5975;
+  --btn-hover:#EFF9FD;
+  --icon-hover:rgba(0,153,216,.1);
+  --kbd-bg:#EFF8FC;
+
+  --badge-bg:#E6F6FD;
+  --badge-ink:#007DB3;
+  --badge-border:#B8E4F7;
+  --badge-radius:999px;
+  --code-bg:#EBF7FC;
+  --code-ink:#007DB3;
+  --code-border:#CBEAF7;
+
+  --ctrl-radius:10px;
+  --btn-radius:999px;
+  --check-radius:6px;
+  --check-bg:#FFFFFF;
+  --check-border:#9FD5EC;
+  --heading-font:"Georgia","Songti SC","Noto Serif SC",serif;
+  --heading-track:-.01em;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:11px;
+}
+.app[data-theme="aquarelle"] .sidebar{backdrop-filter:blur(14px)}
+.app[data-theme="aquarelle"] .sheet{backdrop-filter:blur(12px)}
+
+/* 右下角说明卡片 */
+.desc-card{
+  position:fixed;right:20px;bottom:18px;z-index:40;
+  max-width:370px;
+  background:rgba(17,20,24,.92);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.14);border-radius:11px;
+  padding:12px 15px;
+  box-shadow:0 14px 32px -16px rgba(0,0,0,.45);
+  font-size:12.5px;line-height:1.6;color:#C8D0DA;
+}
+.desc-card strong{display:block;color:#FFFFFF;font-size:13px;margin-bottom:3px}
+.desc-card .swatches{display:flex;gap:6px;margin-top:8px;align-items:center}
+.desc-card .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.28)}
+.desc-card .sw-txt{font-size:11px;color:#9BA6B4;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <div class="sw-left">
+    <span class="sw-badge">高差异化 5 风格</span>
+    <div class="sw-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-theme="sonar">1. 声场·暗室（深绿黑 + 青柠）</button>
+      <button role="tab" aria-selected="false" data-theme="riso">2. Riso（红蓝双专色印刷）</button>
+      <button role="tab" aria-selected="false" data-theme="forma">3. Forma（银盐黑白 + 安全灯光缝）</button>
+      <button role="tab" aria-selected="false" data-theme="monolith">4. Monolith（冷矿石 + 浓缩酒红）</button>
+      <button role="tab" aria-selected="false" data-theme="aquarelle">5. Aquarelle（霍克尼日光泳池）</button>
+    </div>
+  </div>
+  <div class="sw-src">灵感来源：<a href="https://ui.oiloil.org/" target="_blank" rel="noreferrer">ui.oiloil.org</a></div>
+</div>
+
+<div class="app" id="app" data-theme="sonar">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>SpareStep</h1>
+      <p>想起来就记下，有空时再看看。</p>
+    </div>
+
+    <div class="search-box">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜索事项…</span>
+      <span class="kbd">Ctrl K</span>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>分类大纲</span><span>03</span></div>
+      <nav class="nav">
+        <button class="active"><i class="mark"></i><span>课程</span><span class="cnt">3</span></button>
+        <button><i class="mark"></i><span>生活</span><span class="cnt">2</span></button>
+        <button><i class="mark"></i><span>随手记</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>记录管理</span></div>
+      <nav class="nav">
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M6 7v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M9 12h6"/></svg><span>归档</span><span class="cnt">12</span></button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>回收站</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="transfer">
+      <button class="btn solid">
+        <svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        粘贴导入 <span class="kbd">Ctrl V</span>
+      </button>
+      <button class="btn">
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制全部为文本
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>全部待办 <span class="meta-num">07</span></h2>
+        <div class="right">
+          <span class="hint-chip">粘贴同名分类自动合并追加</span>
+          <button class="btn">+ 新建分类</button>
+        </div>
+      </div>
+
+      <div class="cats">
+        <section class="cat show-ops">
+          <div class="cat-header">
+            <button class="icon-btn" title="收起"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">01</span>
+            <h3 class="cat-title">课程</h3>
+            <span class="cat-count">3</span>
+            <div class="cat-ops">
+              <button class="copy-tag"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icon-btn"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+            </div>
+          </div>
+
+          <div class="items">
+            <article class="card show-actions">
+              <button class="card-check" title="完成并归档"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-01</span>
+              <div class="card-body">
+                <b>复习第一章</b>
+                <p>把三个例题写在笔记里，对比课后习题第二题的推导步骤。</p>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn" title="复制此条"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger" title="删除"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                <button class="icon-btn" title="拖动"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+              </div>
+            </article>
+
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-02</span>
+              <div class="card-body">
+                <b>查下周实验课时间表</b>
+                <p>确认是否需要提前下载仿真环境镜像。</p>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+              </div>
+            </article>
+
+            <article class="card editing">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-03</span>
+              <div class="card-body">
+                <b>整理期中论文提纲（当前编辑态）</b>
+                <p>Ctrl+Enter 保存 · 新空块输入 # 分类名 回车新建分类</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">02</span>
+            <h3 class="cat-title">生活</h3>
+            <span class="cat-count">2</span>
+            <div class="cat-ops">
+              <button class="copy-tag">复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-04</span>
+              <div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div>
+            </article>
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-05</span>
+              <div class="card-body"><b>下班顺路买牛奶和苹果</b></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">03</span>
+            <h3 class="cat-title">随手记</h3>
+            <span class="cat-count">2</span>
+            <div class="cat-ops">
+              <button class="copy-tag">复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-06</span>
+              <div class="card-body"><b>周末试一下新买的咖啡豆研磨度</b><p>手冲刻度调细半格试试看酸度变化。</p></div>
+            </article>
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-07</span>
+              <div class="card-body"><b>看《设计心理学》第四章</b></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="desc-card" id="desc"></div>
+
+<script>
+const meta = {
+  sonar: {
+    title: '1. 声场 · 暗室（纯暗色控制室）',
+    body: '深绿黑分层哑光界面 + 骨白文字 + 高饱和青柠信号色，长时间盯屏不刺眼，硬核克制的夜间终端质感。',
+    colors: ['#080D0B', '#121B17', '#EBF0EB', '#B8F256']
+  },
+  riso: {
+    title: '2. W12 Riso（瑞士双专色孔版印刷）',
+    body: '冷白新闻纸半调网点 + 荧光朱红与深钴蓝强撞色 + 硬朗墨框投影，充满平面工作室实验趣味。',
+    colors: ['#F5F5F2', '#141414', '#FF3B30', '#1A44E6']
+  },
+  forma: {
+    title: '3. W07 Forma（银盐黑白暗房 + 安全灯光缝）',
+    body: '极高对比纯粹黑白社论排版 + 锐利直角 + 侧栏边缘一束暗房朱红安全灯光缝，电影感与戏剧反差极强。',
+    colors: ['#111111', '#FFFFFF', '#525252', '#E03118']
+  },
+  monolith: {
+    title: '4. W19 Monolith（冷矿石网格 + 深浓缩酒红）',
+    body: '冷矿石灰正交电路网格 + 深浓缩酒红侧栏与单点强调，哑光工业硬件质感，冷静高级且辨识度拉满。',
+    colors: ['#2A0F14', '#5E1B28', '#EAECEB', '#FFFFFF']
+  },
+  aquarelle: {
+    title: '5. W20 Aquarelle（霍克尼日光泳池水波）',
+    body: '冰蓝松石日光水波底色 + 毛玻璃轻盈悬浮白卡 + 泳池天青主色，明快澄澈、充满艺术画册呼吸感。',
+    colors: ['#D4F0F9', '#FFFFFF', '#0099D8', '#0D2E44']
+  }
+};
+const app = document.getElementById('app');
+const desc = document.getElementById('desc');
+const tabs = document.querySelectorAll('.sw-tabs button');
+function renderDesc(key) {
+  const m = meta[key];
+  desc.innerHTML = '<strong>' + m.title + '</strong>' + m.body +
+    '<div class="swatches">' + m.colors.map(c => '<span class="sw" style="background:' + c + '"></span>').join('') +
+    '<span class="sw-txt">' + m.colors.join(' · ') + '</span></div>';
+}
+renderDesc('sonar');
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.theme;
+    tabs.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    app.setAttribute('data-theme', t);
+    renderDesc(t);
+  });
+});
+</script>
+</body>
+</html>

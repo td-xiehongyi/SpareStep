@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpareStep · ui.oiloil.org 精选 5 套风格 × 方案 A 排版</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:#F6F7F9;color:#1D2228;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.dots{width:15px;height:15px;fill:currentColor;stroke:none;flex:none}
+
+/* ---------- 顶部评审切换条 ---------- */
+.switcher{
+  height:54px;flex:none;
+  background:#14171C;color:#ECEFF4;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;gap:14px;
+  border-bottom:1px solid #262C36;
+  z-index:50;
+}
+.sw-left{display:flex;align-items:center;gap:12px;min-width:0}
+.sw-badge{font-size:11px;letter-spacing:.1em;color:#8A94A3;white-space:nowrap}
+.sw-tabs{display:flex;gap:4px;background:#0C0E12;padding:4px;border-radius:9px;overflow-x:auto}
+.sw-tabs button{
+  padding:6px 12px;border-radius:6px;font-size:12.5px;color:#A6B0BF;
+  transition:background .14s,color .14s;white-space:nowrap;
+}
+.sw-tabs button:hover{color:#fff}
+.sw-tabs button[aria-selected="true"]{background:#F8FAFC;color:#11151B;font-weight:620}
+.sw-src{font-size:12px;color:#8A94A3;white-space:nowrap}
+.sw-src a{color:#B8C7DD;text-decoration:none}
+.sw-src a:hover{text-decoration:underline}
+
+/* ---------- 5 套来自 ui.oiloil.org 的风格变量 ---------- */
+.app{
+  flex:1;min-height:0;display:flex;
+  background:var(--bg);color:var(--ink);
+  transition:background .18s,color .18s;
+}
+
+/* 1. 绎卡 Cards：白索引纸 + 石墨字 + 朱红校阅标记 */
+.app[data-theme="cards"]{
+  --bg:#F5F6F7;
+  --sidebar:#EFEFF1;
+  --sidebar-border:#DFE1E6;
+  --sidebar-ink:#24272B;
+  --sidebar-ink-2:#5E636B;
+  --sidebar-ink-3:#8A9099;
+  --sidebar-hover:#E6E7EB;
+  --sidebar-active:#FFFFFF;
+  --sidebar-active-ink:#1F2328;
+  --search-bg:#FFFFFF;
+  --search-border:#D9DCE2;
+
+  --surface:#FFFFFF;
+  --surface-border:#DFE2E6;
+  --surface-shadow:0 1px 2px rgba(20,24,31,.04);
+  --surface-radius:8px;
+  --surface-pad:28px 34px 44px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#FAFBFC;
+  --card-border:#E2E5EA;
+  --card-hover-border:#C6CBD4;
+  --card-radius:7px;
+  --card-pad:12px 12px 12px 14px;
+  --card-edit-bg:#FFFDFD;
+  --card-edit-border:#C93B2B;
+  --card-edit-ring:rgba(201,59,43,.13);
+
+  --ink:#1F2328;
+  --ink-2:#555B64;
+  --ink-3:#8A9099;
+  --line:#E6E8EC;
+  --accent:#C93B2B;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#FDF0EE;
+  --accent-border:#F1C5BF;
+  --danger:#B83227;
+  --btn-bg:#FFFFFF;
+  --btn-hover:#F4F5F7;
+  --kbd-bg:#F2F3F5;
+  --heading-font:inherit;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:8px;
+  --main-pad:26px 36px 96px;
+}
+
+/* 2. Relay：深墨莓左侧栏 + 冷银紫主工作面 + 高密度专业清单 */
+.app[data-theme="relay"]{
+  --bg:#F4F4F8;
+  --sidebar:#221D29;
+  --sidebar-border:#312A3B;
+  --sidebar-ink:#F3F1F7;
+  --sidebar-ink-2:#B8B0C6;
+  --sidebar-ink-3:#7E7590;
+  --sidebar-hover:#2D2736;
+  --sidebar-active:#373044;
+  --sidebar-active-ink:#FFFFFF;
+  --search-bg:#191520;
+  --search-border:#362F42;
+
+  --surface:#FFFFFF;
+  --surface-border:#E3E1EC;
+  --surface-shadow:0 1px 3px rgba(34,29,41,.05);
+  --surface-radius:10px;
+  --surface-pad:22px 26px 36px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#F7F6FB;
+  --card-border:transparent;
+  --card-hover-border:#E1DFEC;
+  --card-radius:7px;
+  --card-pad:9px 10px 9px 12px;
+  --card-edit-bg:#FAF9FD;
+  --card-edit-border:#5D4F8E;
+  --card-edit-ring:rgba(93,79,142,.15);
+
+  --ink:#1E1B26;
+  --ink-2:#5C576B;
+  --ink-3:#8D879C;
+  --line:#EAE8F2;
+  --accent:#5D4F8E;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#EFEDF8;
+  --accent-border:#D3CDF0;
+  --danger:#C24156;
+  --btn-bg:#FFFFFF;
+  --btn-hover:#F3F2F8;
+  --kbd-bg:rgba(255,255,255,.08);
+  --heading-font:inherit;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:2px;
+  --main-pad:22px 32px 96px;
+}
+
+/* 3. Sora（W13）：浅雾蓝和纸侧栏 + 纯白居中专注画布 + 印泥朱红 */
+.app[data-theme="sora"]{
+  --bg:#FFFFFF;
+  --sidebar:#EBF1F6;
+  --sidebar-border:#DCE5EE;
+  --sidebar-ink:#16253A;
+  --sidebar-ink-2:#455A74;
+  --sidebar-ink-3:#7A8FA8;
+  --sidebar-hover:#E1EAF2;
+  --sidebar-active:#FFFFFF;
+  --sidebar-active-ink:#102033;
+  --search-bg:#F6F9FC;
+  --search-border:#D6E1EC;
+
+  --surface:#FFFFFF;
+  --surface-border:transparent;
+  --surface-shadow:none;
+  --surface-radius:0px;
+  --surface-pad:18px 20px 56px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#F5F8FB;
+  --card-border:#EDF2F6;
+  --card-hover-border:#D2DFEC;
+  --card-radius:9px;
+  --card-pad:14px 14px 14px 16px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#1C3557;
+  --card-edit-ring:rgba(28,53,87,.12);
+
+  --ink:#142235;
+  --ink-2:#4B5E75;
+  --ink-3:#8496AB;
+  --line:#E6EEF5;
+  --accent:#D63227;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#FDEEEB;
+  --accent-border:#F6C6C1;
+  --danger:#D63227;
+  --btn-bg:#FFFFFF;
+  --btn-hover:#F2F6FA;
+  --kbd-bg:#E6EEF5;
+  --heading-font:"Georgia","Songti SC","Noto Serif SC",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:9px;
+  --main-pad:24px 42px 96px;
+}
+
+/* 4. Plinth（W15）：纯冷白浮雕 + 墨黑文字 + 一线电光钴蓝 */
+.app[data-theme="plinth"]{
+  --bg:#F8F9FB;
+  --sidebar:#FFFFFF;
+  --sidebar-border:#E7EBF0;
+  --sidebar-ink:#0F141A;
+  --sidebar-ink-2:#4B5563;
+  --sidebar-ink-3:#8B95A3;
+  --sidebar-hover:#F3F5F8;
+  --sidebar-active:#EEF3FF;
+  --sidebar-active-ink:#1442EC;
+  --search-bg:#F8F9FB;
+  --search-border:#E2E7EE;
+
+  --surface:#FFFFFF;
+  --surface-border:#E4E8EE;
+  --surface-shadow:0 12px 32px -24px rgba(15,20,26,.16),0 1px 2px rgba(15,20,26,.04);
+  --surface-radius:12px;
+  --surface-pad:28px 34px 44px;
+
+  --card-bg:#FFFFFF;
+  --card-hover:#FAFBFF;
+  --card-border:#E8ECF1;
+  --card-hover-border:#B8C9FF;
+  --card-radius:10px;
+  --card-pad:13px 13px 13px 15px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#2552F5;
+  --card-edit-ring:rgba(37,82,245,.15);
+
+  --ink:#0F141A;
+  --ink-2:#4A5462;
+  --ink-3:#8A94A2;
+  --line:#EAEFF4;
+  --accent:#2552F5;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#EEF2FF;
+  --accent-border:#C7D5FE;
+  --danger:#D13B3B;
+  --btn-bg:#FFFFFF;
+  --btn-hover:#F4F6FA;
+  --kbd-bg:#F1F4F8;
+  --heading-font:"Georgia","Songti SC","Noto Serif SC",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:10px;
+  --main-pad:28px 36px 96px;
+}
+
+/* 5. Atkins（W10）：冷骨白档案纸 #F4F5F2 + 单一普鲁士蓝 #143E9E */
+.app[data-theme="atkins"]{
+  --bg:#F4F5F2;
+  --sidebar:#ECEEE9;
+  --sidebar-border:#DCE0D8;
+  --sidebar-ink:#16202C;
+  --sidebar-ink-2:#4C5763;
+  --sidebar-ink-3:#7E8893;
+  --sidebar-hover:#E3E6E0;
+  --sidebar-active:#FFFFFF;
+  --sidebar-active-ink:#143E9E;
+  --search-bg:#F8F9F7;
+  --search-border:#D6DBD2;
+
+  --surface:#FFFFFF;
+  --surface-border:#DCE0D8;
+  --surface-shadow:0 1px 2px rgba(20,62,158,.04);
+  --surface-radius:8px;
+  --surface-pad:28px 34px 44px;
+
+  --card-bg:#FAFBF9;
+  --card-hover:#FFFFFF;
+  --card-border:#E2E5DF;
+  --card-hover-border:#9FB5E3;
+  --card-radius:7px;
+  --card-pad:13px 13px 13px 15px;
+  --card-edit-bg:#FFFFFF;
+  --card-edit-border:#143E9E;
+  --card-edit-ring:rgba(20,62,158,.14);
+
+  --ink:#16202C;
+  --ink-2:#4A5665;
+  --ink-3:#7E8A98;
+  --line:#E5E8E2;
+  --accent:#143E9E;
+  --accent-ink:#FFFFFF;
+  --accent-soft:#EBF0FA;
+  --accent-border:#BACBF0;
+  --danger:#B83B3B;
+  --btn-bg:#FFFFFF;
+  --btn-hover:#F3F5F1;
+  --kbd-bg:#E8EBE5;
+  --heading-font:"Georgia","Songti SC","Noto Serif SC",serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --card-gap:8px;
+  --main-pad:26px 36px 96px;
+}
+
+/* ---------- 左侧边栏 ---------- */
+.sidebar{
+  width:252px;flex:none;
+  background:var(--sidebar);
+  border-right:1px solid var(--sidebar-border);
+  color:var(--sidebar-ink);
+  display:flex;flex-direction:column;
+  padding:20px 14px 16px;gap:18px;
+}
+.brand{padding:0 8px}
+.brand h1{
+  font-family:var(--heading-font);
+  font-size:21px;font-weight:720;letter-spacing:-.02em;
+  color:var(--sidebar-ink);
+}
+.brand p{font-size:12px;color:var(--sidebar-ink-3);margin-top:3px}
+
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  height:34px;padding:0 10px;border-radius:8px;
+  background:var(--search-bg);border:1px solid var(--search-border);
+  color:var(--sidebar-ink-3);font-size:12.5px;
+}
+.search-box span{flex:1}
+.kbd{
+  display:inline-block;padding:1px 5px;border-radius:4px;
+  font-size:10.5px;color:var(--ink-3);
+  background:var(--kbd-bg);border:1px solid var(--line);
+  font-family:var(--mono);
+}
+.sidebar .kbd{color:var(--sidebar-ink-3);border-color:var(--sidebar-border)}
+
+.sec-label{
+  font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--sidebar-ink-3);padding:0 9px;margin-bottom:6px;
+  display:flex;justify-content:space-between;
+}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{
+  display:flex;align-items:center;gap:9px;
+  height:33px;padding:0 9px;border-radius:7px;
+  font-size:13.5px;color:var(--sidebar-ink-2);text-align:left;
+  transition:background .12s,color .12s;
+}
+.nav button:hover{background:var(--sidebar-hover);color:var(--sidebar-ink)}
+.nav button.active{
+  background:var(--sidebar-active);color:var(--sidebar-active-ink);font-weight:600;
+}
+.nav .mark{width:6px;height:6px;border-radius:50%;background:var(--sidebar-ink-3);flex:none}
+.nav button.active .mark{background:var(--accent)}
+.nav .cnt{margin-left:auto;font-size:11.5px;font-family:var(--mono);color:var(--sidebar-ink-3)}
+.spacer{flex:1}
+
+.transfer{
+  border-top:1px solid var(--sidebar-border);
+  padding-top:12px;display:flex;flex-direction:column;gap:7px;
+}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:33px;padding:0 12px;border-radius:7px;
+  border:1px solid var(--line);background:var(--btn-bg);
+  font-size:13px;color:var(--ink-2);
+  transition:background .12s,border-color .12s,color .12s;
+}
+.btn:hover{background:var(--btn-hover);color:var(--ink)}
+.btn.solid{
+  background:var(--accent);border-color:var(--accent);
+  color:var(--accent-ink);font-weight:560;
+}
+.btn.solid:hover{filter:brightness(1.06)}
+.btn.solid .kbd{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.25);color:#fff}
+.app[data-theme="relay"] .sidebar .btn:not(.solid){
+  background:#2B2535;border-color:#3D354A;color:#D6D0E2;
+}
+.app[data-theme="relay"] .sidebar .btn:not(.solid):hover{background:#342D40;color:#fff}
+.app[data-theme="sora"] .btn.solid{background:#16253A;border-color:#16253A;border-radius:999px}
+
+/* ---------- 右侧主文档流 ---------- */
+.main{
+  flex:1;min-width:0;overflow-y:auto;
+  padding:var(--main-pad);
+  display:flex;justify-content:center;
+}
+.sheet{
+  width:100%;max-width:740px;height:max-content;
+  background:var(--surface);
+  border:1px solid var(--surface-border);
+  border-radius:var(--surface-radius);
+  box-shadow:var(--surface-shadow);
+  padding:var(--surface-pad);
+}
+.sheet-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding-bottom:16px;margin-bottom:24px;
+  border-bottom:1px solid var(--line);gap:12px;
+}
+.sheet-head h2{
+  font-family:var(--heading-font);
+  font-size:17px;font-weight:660;color:var(--ink);
+  display:flex;align-items:center;gap:8px;
+}
+.sheet-head .meta-num{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;
+  color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--accent-border);
+  padding:1px 7px;border-radius:999px;
+}
+.sheet-head .right{display:flex;align-items:center;gap:10px}
+.hint-chip{font-size:12px;color:var(--ink-3)}
+
+.cats{display:flex;flex-direction:column;gap:26px}
+.cat-header{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;min-height:30px;
+}
+.cat-code{
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  padding:1px 5px;border-radius:4px;background:var(--kbd-bg);
+}
+.cat-title{
+  font-family:var(--heading-font);
+  font-size:16.5px;font-weight:680;color:var(--ink);flex:1;
+}
+.cat-count{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-right:4px}
+.cat-ops{display:flex;align-items:center;gap:4px}
+.copy-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  height:25px;padding:0 8px;border-radius:6px;
+  font-size:12px;color:var(--ink-2);border:1px solid transparent;
+  opacity:0;transition:opacity .12s,background .12s,border-color .12s,color .12s;
+}
+.cat:hover .copy-tag,.cat.show-ops .copy-tag{opacity:1}
+.copy-tag:hover{background:var(--accent-soft);border-color:var(--accent-border);color:var(--accent)}
+
+.icon-btn{
+  display:inline-grid;place-items:center;
+  width:27px;height:27px;border-radius:6px;
+  color:var(--ink-3);transition:background .12s,color .12s;
+}
+.icon-btn:hover{background:rgba(20,25,35,.06);color:var(--ink)}
+.icon-btn.danger:hover{background:rgba(194,65,86,.1);color:var(--danger)}
+.cat-add{
+  width:27px;height:27px;border-radius:6px;
+  border:1px solid var(--line);background:var(--btn-bg);
+  display:inline-grid;place-items:center;color:var(--ink-2);
+}
+.cat-add:hover{border-color:var(--accent-border);background:var(--accent-soft);color:var(--accent)}
+
+/* 事项条目 */
+.items{display:grid;gap:var(--card-gap)}
+.app[data-theme="relay"] .card{border-bottom:1px solid var(--line);border-radius:5px}
+.app[data-theme="relay"] .card:hover{border-color:var(--card-hover-border)}
+
+.card{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);
+  border-radius:var(--card-radius);
+  padding:var(--card-pad);
+  transition:background .12s,border-color .12s,box-shadow .12s;
+}
+.card:hover{background:var(--card-hover);border-color:var(--card-hover-border)}
+.card.editing{
+  background:var(--card-edit-bg);
+  border-color:var(--card-edit-border);
+  box-shadow:0 0 0 3px var(--card-edit-ring);
+}
+.card-check{
+  width:16px;height:16px;margin-top:3px;flex:none;
+  border-radius:4px;border:1.5px solid #C5CCD6;background:#FFFFFF;
+  display:inline-grid;place-items:center;color:transparent;
+  transition:border-color .12s,background .12s,color .12s;
+}
+.card-check:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.card-id{
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);
+  margin-top:3px;flex:none;display:none;
+}
+.app[data-theme="cards"] .card-id,
+.app[data-theme="relay"] .card-id,
+.app[data-theme="atkins"] .card-id{display:inline-block}
+
+.card-body{flex:1;min-width:0;line-height:1.58}
+.card-body b{display:block;font-size:14.5px;font-weight:580;color:var(--ink)}
+.card-body p{font-size:13px;color:var(--ink-2);margin-top:2px;white-space:pre-line}
+
+.card-actions{
+  display:flex;align-items:center;gap:2px;
+  opacity:0;transition:opacity .12s;flex:none;margin-top:-2px;
+}
+.card:hover .card-actions,.card.show-actions .card-actions{opacity:1}
+
+/* 右下角风格说明条 */
+.desc-card{
+  position:fixed;right:20px;bottom:18px;z-index:40;
+  max-width:360px;
+  background:rgba(255,255,255,.95);
+  backdrop-filter:blur(8px);
+  border:1px solid #D8DFE8;border-radius:10px;
+  padding:12px 14px;
+  box-shadow:0 12px 28px -18px rgba(15,23,42,.26);
+  font-size:12.5px;line-height:1.6;color:#4B5563;
+}
+.desc-card strong{display:block;color:#111827;font-size:13px;margin-bottom:3px}
+.desc-card .swatches{display:flex;gap:6px;margin-top:8px;align-items:center}
+.desc-card .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.14)}
+.desc-card .sw-txt{font-size:11px;color:#6B7280;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <div class="sw-left">
+    <span class="sw-badge">ui.oiloil.org 精选</span>
+    <div class="sw-tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-theme="cards">1. 绎卡 Cards（索引纸 + 朱红）</button>
+      <button role="tab" aria-selected="false" data-theme="relay">2. Relay（深墨莓侧栏 + 银紫）</button>
+      <button role="tab" aria-selected="false" data-theme="sora">3. Sora（雾蓝和纸 + 印泥红）</button>
+      <button role="tab" aria-selected="false" data-theme="plinth">4. Plinth（纯冷白 + 电光钴蓝）</button>
+      <button role="tab" aria-selected="false" data-theme="atkins">5. Atkins（冷骨白 + 普鲁士蓝）</button>
+    </div>
+  </div>
+  <div class="sw-src">灵感来源：<a href="https://ui.oiloil.org/" target="_blank" rel="noreferrer">ui.oiloil.org</a></div>
+</div>
+
+<div class="app" id="app" data-theme="cards">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>SpareStep</h1>
+      <p>想起来就记下，有空时再看看。</p>
+    </div>
+
+    <div class="search-box">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <span>搜索事项…</span>
+      <span class="kbd">Ctrl K</span>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>分类大纲</span><span>03</span></div>
+      <nav class="nav">
+        <button class="active"><i class="mark"></i><span>课程</span><span class="cnt">3</span></button>
+        <button><i class="mark"></i><span>生活</span><span class="cnt">2</span></button>
+        <button><i class="mark"></i><span>随手记</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div>
+      <div class="sec-label"><span>记录管理</span></div>
+      <nav class="nav">
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M6 7v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7M9 12h6"/></svg><span>归档</span><span class="cnt">12</span></button>
+        <button><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>回收站</span><span class="cnt">2</span></button>
+      </nav>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="transfer">
+      <button class="btn solid">
+        <svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        粘贴导入 <span class="kbd">Ctrl V</span>
+      </button>
+      <button class="btn">
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        复制全部为文本
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>全部待办 <span class="meta-num">07</span></h2>
+        <div class="right">
+          <span class="hint-chip">粘贴同名分类自动合并追加</span>
+          <button class="btn">+ 新建分类</button>
+        </div>
+      </div>
+
+      <div class="cats">
+        <section class="cat show-ops">
+          <div class="cat-header">
+            <button class="icon-btn" title="收起"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">01</span>
+            <h3 class="cat-title">课程</h3>
+            <span class="cat-count">3</span>
+            <div class="cat-ops">
+              <button class="copy-tag"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+              <button class="icon-btn"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+            </div>
+          </div>
+
+          <div class="items">
+            <article class="card show-actions">
+              <button class="card-check" title="完成并归档"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-01</span>
+              <div class="card-body">
+                <b>复习第一章</b>
+                <p>把三个例题写在笔记里，对比课后习题第二题的推导步骤。</p>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn" title="复制此条"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger" title="删除"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+                <button class="icon-btn" title="拖动"><svg class="dots" viewBox="0 0 256 256"><circle cx="60" cy="60" r="14"/><circle cx="128" cy="60" r="14"/><circle cx="196" cy="60" r="14"/><circle cx="60" cy="128" r="14"/><circle cx="128" cy="128" r="14"/><circle cx="196" cy="128" r="14"/><circle cx="60" cy="196" r="14"/><circle cx="128" cy="196" r="14"/><circle cx="196" cy="196" r="14"/></svg></button>
+              </div>
+            </article>
+
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-02</span>
+              <div class="card-body">
+                <b>查下周实验课时间表</b>
+                <p>确认是否需要提前下载仿真环境镜像。</p>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+              </div>
+            </article>
+
+            <article class="card editing">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-03</span>
+              <div class="card-body">
+                <b>整理期中论文提纲（当前选中 / 编辑态）</b>
+                <p>Ctrl+Enter 保存 · 新空块输入 # 分类名 回车新建分类</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">02</span>
+            <h3 class="cat-title">生活</h3>
+            <span class="cat-count">2</span>
+            <div class="cat-ops">
+              <button class="copy-tag">复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-04</span>
+              <div class="card-body"><b>傍晚去操场慢跑 20 分钟</b></div>
+              <div class="card-actions">
+                <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                <button class="icon-btn danger"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>
+              </div>
+            </article>
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-05</span>
+              <div class="card-body"><b>下班顺路买牛奶和苹果</b></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="cat">
+          <div class="cat-header">
+            <button class="icon-btn"><svg class="i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+            <span class="cat-code">03</span>
+            <h3 class="cat-title">随手记</h3>
+            <span class="cat-count">2</span>
+            <div class="cat-ops">
+              <button class="copy-tag">复制本类</button>
+              <button class="cat-add"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="items">
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-06</span>
+              <div class="card-body"><b>周末试一下新买的咖啡豆研磨度</b><p>手冲刻度调细半格试试看酸度变化。</p></div>
+            </article>
+            <article class="card">
+              <button class="card-check"><svg class="i" style="width:11px;height:11px" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></button>
+              <span class="card-id">SP-07</span>
+              <div class="card-body"><b>看《设计心理学》第四章</b></div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="desc-card" id="desc"></div>
+
+<script>
+const meta = {
+  cards: {
+    title: '1. 绎卡 Cards · 白色索引纸 + 朱红校阅',
+    body: '源自 ui.oiloil.org/works/cards/。冷白索引纸 + 石墨文字 + 极克制的单点朱红校阅标记与等宽编号，干净又有“批注/整理”的独特仪式感。',
+    colors: ['#FFFFFF', '#EFEFF1', '#1F2328', '#C93B2B']
+  },
+  relay: {
+    title: '2. Relay · 深墨莓导航 + 冷银紫工作台',
+    body: '源自 ui.oiloil.org/works/tracker/。深炭紫左侧大纲配冷银紫紧凑清单，高对比、极利落，很有专业效率软件的辨识度。',
+    colors: ['#221D29', '#F4F4F8', '#5D4F8E', '#1E1B26']
+  },
+  sora: {
+    title: '3. Sora（W13）· 浅雾蓝和纸 + 印泥朱红',
+    body: '源自 ui.oiloil.org/works/sora/。冷调雾蓝侧栏配无边界纯白专注画布，衬线标题 + 印泥朱红点缀，沉静有质感且不偏黄。',
+    colors: ['#EBF1F6', '#FFFFFF', '#16253A', '#D63227']
+  },
+  plinth: {
+    title: '4. Plinth（W15）· 纯冷白浮雕 + 电光钴蓝',
+    body: '源自 ui.oiloil.org/works/plinth/。极净纯冷白建筑感界面，全页只用一线电光钴蓝作为唯一焦点线索，极具现代设计感。',
+    colors: ['#F8F9FB', '#FFFFFF', '#0F141A', '#2552F5']
+  },
+  atkins: {
+    title: '5. Atkins（W10）· 冷骨白档案纸 + 普鲁士蓝',
+    body: '源自 ui.oiloil.org/works/atkins/。致敬 19 世纪蓝晒法，冷骨白底色不刺眼也不发黄，配普鲁士蓝与等宽编号，呈现精致的个人研究档案感。',
+    colors: ['#F4F5F2', '#ECEEE9', '#143E9E', '#16202C']
+  }
+};
+const app = document.getElementById('app');
+const desc = document.getElementById('desc');
+const tabs = document.querySelectorAll('.sw-tabs button');
+function renderDesc(key) {
+  const m = meta[key];
+  desc.innerHTML = '<strong>' + m.title + '</strong>' + m.body +
+    '<div class="swatches">' + m.colors.map(c => '<span class="sw" style="background:' + c + '" title="' + c + '"></span>').join('') +
+    '<span class="sw-txt">' + m.colors.join(' · ') + '</span></div>';
+}
+renderDesc('cards');
+tabs.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const t = btn.dataset.theme;
+    tabs.forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+    app.setAttribute('data-theme', t);
+    renderDesc(t);
+  });
+});
+</script>
+</body>
+</html>

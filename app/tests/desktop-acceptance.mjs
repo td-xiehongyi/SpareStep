@@ -238,6 +238,31 @@ try {
   assert.deepEqual(await bodies(page, "速记"), ["第一条速记", "第二条速记", "第三条速记"]);
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), "第三条速记");
 
+  // 长列表连续排序：能滚动时居中，两端只滚到自然边界。
+  const longList = await browser.newPage({ viewport: { width: 1280, height: 640 } });
+  await longList.goto(address);
+  for (let i = 0; i < 22; i++) await addItem(longList, "短期", `排序 ${i}`);
+  const cards = group(longList, "短期").locator(".sp-card-body");
+  const moving = cards.filter({ hasText: /^排序 11$/ });
+  await moving.focus();
+  let index = (await cards.allTextContents()).indexOf("排序 11");
+  for (const dir of [-1, 1]) {
+    while (index + dir >= 0 && index + dir < 22) {
+      index += dir;
+      await longList.keyboard.press(dir < 0 ? "Control+ArrowUp" : "Control+ArrowDown");
+      await cards.nth(index).filter({ hasText: /^排序 11$/ }).waitFor();
+      const distance = await moving.evaluate(el => {
+        if (document.activeElement !== el) return Infinity;
+        const pane = el.closest(".sp-main");
+        const rect = el.getBoundingClientRect();
+        const offset = rect.top + rect.height / 2 - pane.getBoundingClientRect().top - pane.clientHeight / 2;
+        return Math.min(pane.scrollHeight - pane.clientHeight, Math.max(0, pane.scrollTop + offset)) - pane.scrollTop;
+      });
+      assert(Math.abs(distance) <= 2, `第 ${index + 1} 项未居中或失焦：${distance}`);
+    }
+  }
+  await longList.close();
+
   // 回收站单条彻底删除与清空回收站（二次确认）
   await btn(page, "事项操作或拖动：第一条速记").click();
   await page.getByRole("menuitem", { name: "移入回收站" }).click();
