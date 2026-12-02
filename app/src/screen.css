@@ -1,0 +1,15 @@
+* { box-sizing:border-box; }
+body { margin:0; background:#ece8e0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+button,input,textarea { font:inherit; }
+.ftm-root { --ftm-safe-top:env(safe-area-inset-top, 0px); margin-inline:auto; max-width:540px; overflow:hidden; }
+.mobile-scroll { height:100%; overflow-y:auto; }
+.ftm-root:has(.edit-bar) .ftm-scroll-area { bottom:50px; }
+.task-text,.grip { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+.task-text { touch-action:pan-y; }
+.document { padding-bottom:calc(76px + env(safe-area-inset-bottom)); }
+.bottom-sheet { position:fixed; inset:auto 0 0; width:min(100%,540px); max-height:75dvh; margin:0 auto; border:0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+.bottom-sheet::backdrop { background:#2b251e5c; }
+.bottom-sheet h2 { font-size:21px; margin:2px 0 4px; }
+.bottom-sheet p { font-size:14px; color:var(--ink-2); margin:0 0 16px; }
+.save-error { position:fixed; z-index:30; inset:auto 12px 50px; background:#fff1de; color:#542916; padding:12px; }
+

@@ -1,0 +1,17 @@
+{
+  "name": "SpareStep",
+  "short_name": "SpareStep",
+  "description": "想起来就记下，有空时再看看。纯本地个人事项笔记本。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F5F5F2",
+  "theme_color": "#F5F5F2",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
